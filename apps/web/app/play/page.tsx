@@ -35,7 +35,6 @@ export default async function PlayPage({
 
   return (
     <ChatRoom
-      chessFirst
       user={session?.user}
       initialInviteCode={invite}
       initialTimeControl={timeControl}

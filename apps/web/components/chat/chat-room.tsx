@@ -11,7 +11,6 @@ import {
   Flame,
   Puzzle,
   Trophy,
-  ShieldAlert,
   Users,
   X,
 } from "lucide-react";
@@ -34,21 +33,17 @@ import {
 } from "@/hooks/use-stranger-chat";
 import { useViewportHeight } from "@/hooks/use-viewport-height";
 import { BOT_LEVELS } from "@/lib/stockfish";
-import { cn } from "@funstranger/ui/lib/utils";
 import { Conversation } from "./conversation";
 import { Lobby } from "./lobby";
-import { OnboardingBanner } from "./onboarding-banner";
 
 export function ChatRoom({
   user,
   initialInviteCode,
-  chessFirst = false,
   initialTimeControl,
 }: {
   user?: UserSummary;
   initialTimeControl?: TimeControlId;
   initialInviteCode?: string | null;
-  chessFirst?: boolean;
 }) {
   const router = useRouter();
   const signedIn = Boolean(user);
@@ -110,12 +105,10 @@ export function ChatRoom({
       friendStatus={chat.friendStatus}
       friendPartner={chat.friendPartner}
       sharedTags={chat.sharedTags}
-      nextLabel={
-        chessFirst || chat.mode === "chess" ? "Find a new opponent" : undefined
-      }
+      nextLabel="Find a new opponent"
       onSend={chat.sendMessage}
       onTyping={chat.notifyTyping}
-      onNext={() => chat.findStranger(chessFirst ? "chess" : undefined)}
+      onNext={() => chat.findStranger("chess")}
       onLeave={chat.leave}
       onInviteChess={chat.inviteToChess}
       onRespondChessInvite={chat.respondChessInvite}
@@ -161,7 +154,7 @@ export function ChatRoom({
           onClick={() => {
             if (!signedIn) return router.push(signInPath);
             aiChess.stopAiGame();
-            chat.findStranger("chess", chat.tags, chat.timeControl);
+            chat.findStranger("chess");
           }}
         >
           <ChessKnight />
@@ -322,37 +315,22 @@ export function ChatRoom({
           ) : (
             (gameSidebar ?? (
               <Lobby
-                chessFirst={chessFirst}
                 signedIn={signedIn}
                 searching={chat.phase === "searching"}
-                mode={chat.mode}
                 timeControl={chat.timeControl}
-                tags={chat.tags}
                 ready={!signedIn || chat.connection === "open"}
-                online={chat.online}
                 inviteCode={chat.inviteCode}
                 inviteMode={chat.inviteMode}
-                banner={
-                  !chessFirst && (
-                    <OnboardingBanner
-                      profile={profile}
-                      tags={chat.tags}
-                      onTagsChange={chat.setTags}
-                      onProfileUpdated={setProfile}
-                    />
-                  )
-                }
-                onTagsChange={chat.setTags}
                 onTimeControlChange={chat.setTimeControl}
-                onStart={(mode, tc) => {
+                onStart={() => {
                   if (!signedIn) return router.push(signInPath);
                   aiChess.stopAiGame();
-                  chat.findStranger(mode, chat.tags, tc ?? chat.timeControl);
+                  chat.findStranger("chess");
                 }}
-                onCreateInvite={(mode, tc) => {
+                onCreateInvite={() => {
                   if (!signedIn) return router.push(signInPath);
                   aiChess.stopAiGame();
-                  chat.createInvite(mode, tc ?? chat.timeControl);
+                  chat.createInvite("chess");
                 }}
                 onStartAi={(difficulty, tc) =>
                   aiChess.startAiGame(difficulty, tc)
@@ -362,33 +340,6 @@ export function ChatRoom({
             ))
           )}
         </main>
-
-        {/* With a board on screen there's only room for the sidebar on wide screens. */}
-        {!chessFirst && (
-          <aside
-            className={cn(
-              "hidden w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l p-4",
-              game ? "2xl:flex" : "lg:flex",
-            )}
-          >
-            <div className="rounded-xl border bg-card p-4 text-sm">
-              <p className="mb-2 flex items-center gap-2 font-medium">
-                <ShieldAlert className="size-4 text-primary" />
-                Stay safe
-              </p>
-              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-                <li>Don&apos;t share your phone number, address or socials.</li>
-                <li>
-                  Use Add Friend to keep talking safely with handles only.
-                </li>
-                <li>
-                  Press <kbd className="rounded border px-1 text-xs">Esc</kbd>{" "}
-                  to skip to the next stranger.
-                </li>
-              </ul>
-            </div>
-          </aside>
-        )}
       </div>
 
       {signedIn && (

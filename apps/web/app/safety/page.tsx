@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ContentPage } from "@/components/content-page";
 import { pageMetadata } from "@/lib/site";
 
-const title = "How to Chat with Strangers Online Safely";
+const title = "Play chess safely";
 const description =
-  "Practical safety tips for talking to strangers online: protect your identity, spot scams, handle uncomfortable chats and know when to skip.";
+  "Protect your identity and use the block and report controls in game chat.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/safety",
-  title: "Safety Tips for Chatting with Strangers",
+  title: "Chess Safety Tips",
   socialTitle: title,
   description,
 });
@@ -63,13 +63,11 @@ export default function SafetyPage() {
 
       <h2>You&apos;re always in control</h2>
       <p>
-        If a conversation makes you uncomfortable, you don&apos;t owe anyone an
-        explanation. Tap <strong>Next</strong> or press <strong>Esc</strong> and
-        you&apos;ll be matched with someone new. The other person can&apos;t
-        follow you or find you again.
+        Open <strong>Safety options</strong> in game chat to block or report an
+        opponent. Blocking prevents future matchmaking with that account.
       </p>
 
-      <h2>Be the stranger you&apos;d want to meet</h2>
+      <h2>Respect other players</h2>
       <ul>
         <li>Open with a friendly hello or an interesting question.</li>
         <li>Respect boundaries — if someone wants to leave, let them.</li>

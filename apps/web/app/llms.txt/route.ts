@@ -24,19 +24,9 @@ const PAGES: { title: string; path: string; note: string }[] = [
     note: "Top anonymous chess players and daily puzzle standings.",
   },
   {
-    title: "Make friends online",
-    path: "/make-friends-online",
-    note: "Meet people by shared interests, one-on-one.",
-  },
-  {
-    title: "Omegle alternative",
-    path: "/omegle-alternative",
-    note: "Random chat with strangers, as a free alternative.",
-  },
-  {
     title: "Safety tips",
     path: "/safety",
-    note: "Practical advice for chatting with strangers safely.",
+    note: "Safety guidance for games and private messages.",
   },
   {
     title: "About",

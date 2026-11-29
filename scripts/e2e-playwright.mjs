@@ -104,6 +104,26 @@ async function main() {
     await publicPage.getByRole("button", { name: "Continue with Google" }).waitFor();
     assert.equal(new URL(publicPage.url()).searchParams.get("callbackUrl"), "/play?time=rapid_10_0");
 
+    for (const [source, target] of [
+      ["/chat", "/play"],
+      ["/chat?invite=abcdefgh", "/play?invite=abcdefgh"],
+      ["/chat?invite=bad", "/play"],
+      ["/omegle-alternative", "/play"],
+      ["/make-friends-online", "/play"],
+    ]) {
+      const res = await publicPage.request.get(`${BASE_URL}${source}`, {
+        maxRedirects: 0,
+      });
+      assert.equal(res.status(), 308, source);
+      assert.equal(res.headers().location, target);
+    }
+    const sitemap = await publicPage.request.get(`${BASE_URL}/sitemap.xml`);
+    const routes = await sitemap.text();
+    for (const route of ["/play", "/puzzles", "/leaderboard"]) {
+      assert.ok(routes.includes(`${route}</loc>`), `Sitemap includes ${route}`);
+    }
+    assert.doesNotMatch(routes, /omegle-alternative|make-friends-online/);
+
     const inviteGate = await publicPage.request.get(`${BASE_URL}/play?invite=abcdefgh`, { maxRedirects: 0 });
     assert.equal(inviteGate.status(), 307);
     assert.equal(inviteGate.headers().location, "/login?callbackUrl=%2Fplay%3Finvite%3Dabcdefgh");

@@ -60,6 +60,7 @@ local TAG_WAIT = math.min(5000, REMATCH_BLOCK)
 local INITIAL, INCREMENT, FIRST_MOVE = ${CHESS_INITIAL_MS}, ${CHESS_INCREMENT_MS}, ${CHESS_FIRST_MOVE_MS}
 local DEFAULT_TC = '${DEFAULT_TIME_CONTROL}'
 local TIME_CONTROL_SPECS = { ${TC_ENTRIES} }
+local CHESS_QUEUES = { ${CHESS_MODES} }
 local MODES = { 'chat', ${CHESS_MODES} }
 
 local function normalizeMode(raw)
@@ -569,12 +570,20 @@ local function releaseUserSession(uid, sid, expireBlocked)
 end
 
 -- Removes every trace of a session, ending its chat first.
-local function endSession(sid)
+local function endSession(sid, preserveInvite)
   local uid = redis.call('HGET', P .. 'owner', sid)
   releaseUserSession(uid, sid, false)
   unpair(sid)
   removeQueued(sid)
-  clearInvite(sid)
+  if preserveInvite and uid then
+    -- Keep the code bound to its creator while an interrupted tab reconnects.
+    local code = redis.call('GET', P .. 'myinv:' .. sid)
+    if code and redis.call('HGET', P .. 'inv:' .. code, 'sid') == sid then
+      redis.call('HSET', P .. 'inv:' .. code, 'owner', uid)
+    end
+  else
+    clearInvite(sid)
+  end
   redis.call('ZREM', P .. 'sess', sid)
   redis.call('HDEL', P .. 'owner', sid)
   redis.call('HDEL', P .. 'conn', sid)
@@ -591,6 +600,10 @@ end
 export const CLAIM = `${LIB}
 local sid, uid, connectionId, expiresAt = ARGV[5], ARGV[6], ARGV[7], ARGV[8]
 local owner = redis.call('HGET', P .. 'owner', sid)
+if not owner then
+  local code = redis.call('GET', P .. 'myinv:' .. sid)
+  if code then owner = redis.call('HGET', P .. 'inv:' .. code, 'owner') end
+end
 if owner and owner ~= uid then return { 'forbidden' } end
 redis.call('HSET', P .. 'owner', sid, uid)
 redis.call('HSET', P .. 'conn', sid, connectionId)
@@ -636,7 +649,6 @@ redis.call('HDEL', P .. 'conn', sid)
 local uid = redis.call('HGET', P .. 'owner', sid)
 releaseUserSession(uid, sid, true)
 removeQueued(sid)
-clearInvite(sid)
 return 1
 `;
 
@@ -719,17 +731,18 @@ return missing
 
 /**
  * Periodic upkeep, run by every instance that serves sockets: reap expired sessions, end
- * games whose clock ran out, retry matching for everyone waiting (so rematch blocks that
- * lapse get picked up) and count who is online. Returns the online count.
+ * games whose clock ran out, retry matchmaking, and count who is online.
+ * ARGV[5]: "chess" to skip the retired chat queue. Returns the online count.
  */
 export const TICK = `${LIB}
 for _, sid in ipairs(redis.call('ZRANGEBYSCORE', P .. 'sess', '-inf', '(' .. NOW, 'LIMIT', 0, 200)) do
-  endSession(sid)
+  endSession(sid, true)
 end
 for _, gid in ipairs(redis.call('ZRANGEBYSCORE', P .. 'games', '-inf', NOW, 'LIMIT', 0, 200)) do
   expireGame(gid)
 end
-for _, mode in ipairs(MODES) do
+local modes = ARGV[5] == 'chess' and CHESS_QUEUES or MODES
+for _, mode in ipairs(modes) do
   local queue = queueKey(mode)
   local retry = P .. 'retry'
   if mode ~= 'chat' then retry = retry .. ':' .. mode end

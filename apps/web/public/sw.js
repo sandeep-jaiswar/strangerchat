@@ -1,6 +1,10 @@
 self.addEventListener("push", (event) => {
   if (!event.data) return;
-  let data = { title: "Funstranger", body: "You have a new notification.", url: "/chat" };
+  let data = {
+    title: "Funstranger",
+    body: "You have a new notification.",
+    url: "/play",
+  };
   try {
     const parsed = event.data.json();
     data = { ...data, ...parsed };
@@ -12,14 +16,14 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "/icon",
       badge: "/icon",
-      data: { url: data.url || "/chat" },
+      data: { url: data.url || "/play" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || "/chat";
+  const targetUrl = event.notification.data?.url || "/play";
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
