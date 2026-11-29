@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import "@funstranger/ui/globals.css";
 import { Providers } from "@/components/providers";
-import { ConsentBanner } from "@/components/ads/consent-banner";
-import { ADSENSE_CLIENT } from "@/lib/ads";
 import { JsonLd } from "@/components/json-ld";
 import {
   SITE_DESCRIPTION,
@@ -32,7 +29,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
   applicationName: SITE_NAME,
-  category: "social",
+  category: "games",
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -89,16 +86,15 @@ const siteJsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
-      applicationCategory: "SocialNetworkingApplication",
+      applicationCategory: "GameApplication",
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript and a modern web browser.",
       isAccessibleForFree: true,
       featureList: [
-        "Anonymous 1-on-1 stranger text chat",
-        "Play live 1+0 Bullet, 3+2/5+0 Blitz, and 10+0 Rapid chess while talking",
-        "Interest-tag matchmaking",
+        "Live Bullet, Blitz, and Rapid chess with private challenges",
         "Mutual friend requests with anonymous handles and direct messages",
         "Free interactive tactical chess puzzles",
+        "Stockfish practice, leaderboards, and public game replays",
       ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -125,28 +121,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Loaded after the page finishes, so it doesn't compete with the first paint. */}
-        {ADSENSE_CLIENT ? (
-          <Script
-            id="adsense-loader"
-            strategy="lazyOnload"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-            crossOrigin="anonymous"
-          />
-        ) : null}
-      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
-        {ADSENSE_CLIENT ? (
-          <Script id="sc-consent-default" strategy="beforeInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'],wait_for_update:500});try{var c=localStorage.getItem('sc_ad_consent_v1');if(c==='granted'){gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});}}catch(e){}`}
-          </Script>
-        ) : null}
         <JsonLd data={siteJsonLd} />
-        <Providers>
-          {children}
-          <ConsentBanner />
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { normalizeInviteCode } from "@funstranger/protocol";
+import { isTimeControlId, normalizeInviteCode } from "@funstranger/protocol";
 import { ChatRoom } from "@/components/chat/chat-room";
 import { authOptions } from "@/lib/auth";
+import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Play chess",
-  robots: { index: false, follow: false },
+  ...pageMetadata({
+    path: "/play",
+    title: "Play chess",
+    description:
+      "Find a live chess opponent, invite a friend, or practice against Stockfish.",
+  }),
 };
 
 export default async function PlayPage({
@@ -19,12 +24,21 @@ export default async function PlayPage({
   const invite = normalizeInviteCode(
     typeof params.invite === "string" ? params.invite : undefined,
   );
-  const callbackPath = invite ? `/play?invite=${invite}` : "/play";
+  const timeControl = isTimeControlId(params.time) ? params.time : undefined;
 
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    redirect(`/login?callbackUrl=${encodeURIComponent(callbackPath)}`);
+  if (invite && !session?.user) {
+    redirect(
+      `/login?callbackUrl=${encodeURIComponent(`/play?invite=${invite}`)}`,
+    );
   }
 
-  return <ChatRoom chessFirst user={session.user} initialInviteCode={invite} />;
+  return (
+    <ChatRoom
+      chessFirst
+      user={session?.user}
+      initialInviteCode={invite}
+      initialTimeControl={timeControl}
+    />
+  );
 }

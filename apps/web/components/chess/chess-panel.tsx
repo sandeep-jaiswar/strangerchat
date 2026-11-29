@@ -43,6 +43,7 @@ interface ChessPanelProps {
   opponentLabel?: string;
   /** Height of the visible viewport, to fit the board next to the chat. */
   viewportHeight?: number;
+  sidePanel: React.ReactNode;
   onMove: (from: string, to: string, promotion?: string) => boolean;
   onResign: () => void;
   onOffer: (offer: ChessOffer) => void;
@@ -57,6 +58,7 @@ export function ChessPanel({
   connected,
   opponentLabel = "Stranger",
   viewportHeight,
+  sidePanel,
   onMove,
   onResign,
   onOffer,
@@ -83,8 +85,7 @@ export function ChessPanel({
   const viewPly = activeReview
     ? Math.max(0, Math.min(game.moves.length, activeReview.ply))
     : game.moves.length;
-  const viewingHistory =
-    game.status === "over" && viewPly < game.moves.length;
+  const viewingHistory = game.status === "over" && viewPly < game.moves.length;
 
   const chess = useMemo(() => new Chess(game.fen), [game.fen]);
 
@@ -133,7 +134,9 @@ export function ChessPanel({
     if (historySnapshot || !chess.inCheck()) return null;
     return chess.findPiece({ type: "k", color: chess.turn() }).at(0) ?? null;
   }, [historySnapshot, chess]);
-  const checkSquare = historySnapshot ? historySnapshot.checkSquare : liveCheckSquare;
+  const checkSquare = historySnapshot
+    ? historySnapshot.checkSquare
+    : liveCheckSquare;
   const [muted, setMuted] = useState(false);
   const prevMoveCount = useRef(game.moves.length);
   const prevStatus = useRef(game.status);
@@ -148,7 +151,8 @@ export function ChessPanel({
       playChessSound("gameover");
     } else if (game.moves.length > prevMoveCount.current) {
       const lastSan = game.moves.at(-1) ?? "";
-      if (lastSan.includes("+") || lastSan.includes("#")) playChessSound("check");
+      if (lastSan.includes("+") || lastSan.includes("#"))
+        playChessSound("check");
       else if (lastSan.includes("x")) playChessSound("capture");
       else playChessSound("move");
     }
@@ -256,7 +260,9 @@ export function ChessPanel({
     return onMove(from, to);
   };
 
-  const displayLastMove = historySnapshot ? historySnapshot.lastMove : game.lastMove;
+  const displayLastMove = historySnapshot
+    ? historySnapshot.lastMove
+    : game.lastMove;
 
   const squareStyles: Record<string, CSSProperties> = {};
   if (displayLastMove) {
@@ -325,154 +331,234 @@ export function ChessPanel({
   const sizing = {
     // Phones keep room for the chat below; desktops fill the column.
     "--board-sm": `max(10rem, calc(${height} - 25rem))`,
-    "--board-lg": `min(40rem, calc(${height} - 16.5rem))`,
+    "--board-lg": `clamp(12rem, calc(${height} - 11rem), 46rem)`,
   } as CSSProperties;
 
   return (
     <div
-      className="mx-auto flex w-(--board-sm) max-w-full flex-col gap-1.5 lg:w-(--board-lg)"
+      className="mx-auto flex min-h-0 min-w-0 w-full max-w-7xl flex-col gap-2 p-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:items-start lg:gap-4 lg:p-4"
       style={sizing}
     >
-      <PlayerBar
-        label={opponentLabel}
-        color={opponent}
-        ms={timeLeft(opponent)}
-        advantage={material[opponent]}
-        active={playing && turn === opponent}
-        badge={tcSpec.label}
-        status={
-          partnerGone
-            ? "Left"
-            : !playing
-              ? undefined
-              : turn === opponent
-                ? "Thinking…"
-                : undefined
-        }
-      />
+      <section
+        aria-label="Chess board"
+        className="mx-auto flex w-(--board-sm) max-w-full shrink-0 flex-col gap-1.5 lg:w-(--board-lg)"
+      >
+        <PlayerBar
+          label={opponentLabel}
+          color={opponent}
+          ms={timeLeft(opponent)}
+          advantage={material[opponent]}
+          active={playing && turn === opponent}
+          badge={tcSpec.label}
+          status={
+            partnerGone
+              ? "Left"
+              : !playing
+                ? undefined
+                : turn === opponent
+                  ? "Thinking…"
+                  : undefined
+          }
+        />
 
-      <div className="relative aspect-square w-full overflow-hidden rounded-md shadow-sm">
-        <Chessboard
-          options={{
-            id: `game-${game.id}`,
-            position: displayFen,
-            boardOrientation: game.color,
-            squareStyles,
-            darkSquareStyle: { backgroundColor: "#7c94b4" },
-            lightSquareStyle: { backgroundColor: "#e6ebf2" },
-            animationDurationInMs: 150,
-            allowDrawingArrows: false,
-            allowDragging: playing && connected,
-            canDragPiece: ({ square }) =>
-              playing && connected && square !== null && isMine(square as Square),
-            onPieceDrop: ({ sourceSquare, targetSquare }) =>
-              !!targetSquare &&
-              tryMove(sourceSquare as Square, targetSquare as Square),
-            onSquareRightClick: () => {
-              setSelected(null);
-              setPremoveState(null);
-            },
-            onSquareClick: ({ square }) => {
-              if (!playing || !connected) return;
-              const target = square as Square;
-              if (!myTurn) {
-                if (selected && target !== selected && !isMine(target)) {
+        <div className="relative aspect-square w-full overflow-hidden rounded-lg ring-1 ring-slate-950/10 shadow-sm dark:ring-white/10">
+          <Chessboard
+            options={{
+              id: `game-${game.id}`,
+              position: displayFen,
+              boardOrientation: game.color,
+              squareStyles,
+              darkSquareStyle: { backgroundColor: "#648b87" },
+              lightSquareStyle: { backgroundColor: "#e6eee6" },
+              animationDurationInMs: 150,
+              allowDrawingArrows: false,
+              allowDragging: playing && connected,
+              canDragPiece: ({ square }) =>
+                playing &&
+                connected &&
+                square !== null &&
+                isMine(square as Square),
+              onPieceDrop: ({ sourceSquare, targetSquare }) =>
+                !!targetSquare &&
+                tryMove(sourceSquare as Square, targetSquare as Square),
+              onSquareRightClick: () => {
+                setSelected(null);
+                setPremoveState(null);
+              },
+              onSquareClick: ({ square }) => {
+                if (!playing || !connected) return;
+                const target = square as Square;
+                if (!myTurn) {
+                  if (selected && target !== selected && !isMine(target)) {
+                    tryMove(selected, target);
+                  } else {
+                    setPremoveState(null);
+                    setSelected(
+                      isMine(target) && target !== selected ? target : null,
+                    );
+                  }
+                  return;
+                }
+                if (selected && targets.includes(target)) {
                   tryMove(selected, target);
                 } else {
-                  setPremoveState(null);
                   setSelected(
                     isMine(target) && target !== selected ? target : null,
                   );
                 }
-                return;
-              }
-              if (selected && targets.includes(target)) {
-                tryMove(selected, target);
-              } else {
-                setSelected(
-                  isMine(target) && target !== selected ? target : null,
-                );
-              }
-            },
-          }}
-        />
+              },
+            }}
+          />
 
-        {promotion && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-            <div
-              role="dialog"
-              aria-label="Promote pawn to"
-              className="flex gap-1 rounded-xl border bg-card p-2 shadow-lg"
-            >
-              {PROMOTIONS.map((piece) => {
-                const key = `${game.color === "white" ? "w" : "b"}${piece.toUpperCase()}`;
-                return (
-                  <button
-                    key={piece}
-                    type="button"
-                    aria-label={PIECE_NAMES[piece]}
-                    className="size-14 rounded-lg p-1 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-                    onClick={() => {
-                      onMove(promotion.from, promotion.to, piece);
-                      setPending(undefined);
-                    }}
-                  >
-                    {defaultPieces[key]?.()}
-                  </button>
-                );
-              })}
+          {promotion && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+              <div
+                role="dialog"
+                aria-label="Promote pawn to"
+                className="flex gap-1 rounded-xl border bg-card p-2 shadow-lg"
+              >
+                {PROMOTIONS.map((piece) => {
+                  const key = `${game.color === "white" ? "w" : "b"}${piece.toUpperCase()}`;
+                  return (
+                    <button
+                      key={piece}
+                      type="button"
+                      aria-label={PIECE_NAMES[piece]}
+                      className="size-14 rounded-lg p-1 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                      onClick={() => {
+                        onMove(promotion.from, promotion.to, piece);
+                        setPending(undefined);
+                      }}
+                    >
+                      {defaultPieces[key]?.()}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      <PlayerBar
-        label="You"
-        color={game.color}
-        ms={timeLeft(game.color)}
-        advantage={material[game.color]}
-        active={playing && turn === game.color}
-        status={
-          firstMoveLeft !== null && turn === game.color
-            ? `First move: ${Math.ceil(firstMoveLeft / 1000)}s`
-            : premove
-              ? `Premove: ${premove.from}→${premove.to}`
-              : myTurn
-                ? "Your move"
-                : undefined
-        }
-      />
-
-      <Actions
-        game={game}
-        partnerGone={partnerGone}
-        connected={connected}
-        muted={muted}
-        onToggleMute={() => setMuted((v) => !v)}
-        onResign={onResign}
-        onOffer={onOffer}
-      />
-
-      {game.status === "over" && game.moves.length > 0 && (
-        <MoveReviewBar
-          moves={game.moves}
-          ply={viewPly}
-          analysis={activeReview?.analysis ?? null}
-          analyzing={activeReview?.analyzing ?? false}
-          error={activeReview?.error ?? null}
-          onStep={(nextPly) =>
-            setReviewState((prev) => ({
-              gameId: game.id,
-              ply: Math.max(0, Math.min(game.moves.length, nextPly)),
-              analysis: prev.gameId === game.id ? prev.analysis : null,
-              analyzing: prev.gameId === game.id ? prev.analyzing : false,
-              error: prev.gameId === game.id ? prev.error : null,
-            }))
+        <PlayerBar
+          label="You"
+          color={game.color}
+          ms={timeLeft(game.color)}
+          advantage={material[game.color]}
+          active={playing && turn === game.color}
+          status={
+            firstMoveLeft !== null && turn === game.color
+              ? `First move: ${Math.ceil(firstMoveLeft / 1000)}s`
+              : premove
+                ? `Premove: ${premove.from}→${premove.to}`
+                : myTurn
+                  ? "Your move"
+                  : undefined
           }
-          onAnalyze={() => void runAnalysis()}
         />
-      )}
+      </section>
+      <aside
+        aria-label="Game details"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-card lg:h-full"
+      >
+        <div className="shrink-0 space-y-2 border-b px-3 py-2">
+          <details className="lg:hidden">
+            <summary className="cursor-pointer text-sm font-semibold">
+              Moves{" "}
+              <span className="text-muted-foreground">{game.moves.length}</span>
+            </summary>
+            <MoveList moves={game.moves} ply={viewPly} />
+          </details>
+          <div className="hidden lg:block">
+            <h2 className="mb-2 text-sm font-semibold">Moves</h2>
+            <MoveList moves={game.moves} ply={viewPly} />
+          </div>
+          <Actions
+            game={game}
+            partnerGone={partnerGone}
+            connected={connected}
+            muted={muted}
+            onToggleMute={() => setMuted((v) => !v)}
+            onResign={onResign}
+            onOffer={onOffer}
+          />
+
+          {game.status === "over" && game.moves.length > 0 && (
+            <MoveReviewBar
+              moves={game.moves}
+              ply={viewPly}
+              analysis={activeReview?.analysis ?? null}
+              analyzing={activeReview?.analyzing ?? false}
+              error={activeReview?.error ?? null}
+              onStep={(nextPly) =>
+                setReviewState((prev) => ({
+                  gameId: game.id,
+                  ply: Math.max(0, Math.min(game.moves.length, nextPly)),
+                  analysis: prev.gameId === game.id ? prev.analysis : null,
+                  analyzing: prev.gameId === game.id ? prev.analyzing : false,
+                  error: prev.gameId === game.id ? prev.error : null,
+                }))
+              }
+              onAnalyze={() => void runAnalysis()}
+            />
+          )}
+        </div>
+        {sidePanel}
+      </aside>
     </div>
+  );
+}
+
+function MoveList({ moves, ply }: { moves: string[]; ply: number }) {
+  const latest = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const row = latest.current;
+    const list = row?.parentElement;
+    if (row && list)
+      list.scrollTop = row.offsetTop - list.clientHeight + row.offsetHeight;
+  }, [ply]);
+
+  if (moves.length === 0) {
+    return (
+      <p className="rounded-md bg-muted/45 px-3 py-2 text-xs text-muted-foreground">
+        Moves appear when play starts.
+      </p>
+    );
+  }
+
+  return (
+    <ol
+      aria-label="Move notation"
+      className="relative max-h-28 overflow-y-auto rounded-md bg-muted/45 p-1 text-sm tabular-nums lg:max-h-36"
+    >
+      {Array.from({ length: Math.ceil(moves.length / 2) }, (_, index) => {
+        const white = index * 2;
+        const black = white + 1;
+        return (
+          <li
+            key={index}
+            ref={ply === white + 1 || ply === black + 1 ? latest : undefined}
+            className="grid grid-cols-[2rem_1fr_1fr] gap-1 odd:bg-card/45"
+          >
+            <span className="px-1 py-0.5 text-xs text-muted-foreground">
+              {index + 1}.
+            </span>
+            {[white, black].map((move) => (
+              <span
+                key={move}
+                aria-current={ply === move + 1 ? "step" : undefined}
+                className={cn(
+                  "rounded px-1 py-0.5",
+                  ply === move + 1 &&
+                    "bg-primary/15 font-semibold text-primary",
+                )}
+              >
+                {moves[move]}
+              </span>
+            ))}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -619,7 +705,11 @@ function Actions({
             onClick={onToggleMute}
             aria-label={muted ? "Unmute chess sounds" : "Mute chess sounds"}
           >
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            {muted ? (
+              <VolumeX className="size-4" />
+            ) : (
+              <Volume2 className="size-4" />
+            )}
           </Button>
           {!partnerGone && (
             <Button
@@ -651,40 +741,44 @@ function Actions({
         onClick={onToggleMute}
         aria-label={muted ? "Unmute chess sounds" : "Mute chess sounds"}
       >
-        {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+        {muted ? (
+          <VolumeX className="size-4" />
+        ) : (
+          <Volume2 className="size-4" />
+        )}
       </Button>
       <div className="flex items-center gap-2">
-      {started && (
+        {started && (
+          <Button
+            size="sm"
+            variant={draw === "them" ? "default" : "outline"}
+            disabled={!connected || draw === "me"}
+            onClick={() => onOffer("draw")}
+          >
+            <Handshake />
+            {draw === "them"
+              ? "Accept draw"
+              : draw === "me"
+                ? "Draw offered"
+                : "Offer draw"}
+          </Button>
+        )}
         <Button
           size="sm"
-          variant={draw === "them" ? "default" : "outline"}
-          disabled={!connected || draw === "me"}
-          onClick={() => onOffer("draw")}
+          variant={confirmingResign ? "destructive" : "outline"}
+          disabled={!connected}
+          onClick={() => {
+            if (confirmingResign || !started) {
+              setConfirmingResign(false);
+              onResign();
+            } else {
+              setConfirmingResign(true);
+            }
+          }}
         >
-          <Handshake />
-          {draw === "them"
-            ? "Accept draw"
-            : draw === "me"
-              ? "Draw offered"
-              : "Offer draw"}
+          <Flag />
+          {!started ? "Abort" : confirmingResign ? "Sure?" : "Resign"}
         </Button>
-      )}
-      <Button
-        size="sm"
-        variant={confirmingResign ? "destructive" : "outline"}
-        disabled={!connected}
-        onClick={() => {
-          if (confirmingResign || !started) {
-            setConfirmingResign(false);
-            onResign();
-          } else {
-            setConfirmingResign(true);
-          }
-        }}
-      >
-        <Flag />
-        {!started ? "Abort" : confirmingResign ? "Sure?" : "Resign"}
-      </Button>
       </div>
     </div>
   );

@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChessKnight, Flame, TrendingUp, Trophy } from "lucide-react";
-import { getLeaderboard, listRecentGames, type LeaderboardEntry } from "@funstranger/db";
+import {
+  ArrowRight,
+  ChessKnight,
+  Flame,
+  TrendingUp,
+  Trophy,
+} from "lucide-react";
+import {
+  getLeaderboard,
+  listRecentGames,
+  type LeaderboardEntry,
+} from "@funstranger/db";
 import { getTimeControl, type TimeControlId } from "@funstranger/protocol";
 import { Badge } from "@funstranger/ui/components/badge";
 import { Button } from "@funstranger/ui/components/button";
@@ -12,12 +22,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@funstranger/ui/components/card";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { RankBadge } from "@/components/chess/rank-badge";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { AD_SLOTS } from "@/lib/ads";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -99,7 +107,7 @@ export default async function LeaderboardPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <Link href="/chat">
+              <Link href="/play">
                 <ChessKnight />
                 Play Chess Now
                 <ArrowRight />
@@ -135,7 +143,10 @@ export default async function LeaderboardPage() {
                     rank={idx + 1}
                     entry={entry}
                     metric={
-                      <Badge variant="secondary" className="font-mono text-success">
+                      <Badge
+                        variant="secondary"
+                        className="font-mono text-success"
+                      >
                         +{entry.weeklyEloGain} Elo
                       </Badge>
                     }
@@ -236,8 +247,6 @@ export default async function LeaderboardPage() {
             </div>
           </section>
         )}
-
-        <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
       </main>
       <SiteFooter />
       <JsonLd data={breadcrumbJsonLd} />

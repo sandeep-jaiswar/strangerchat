@@ -17,10 +17,10 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    path: "/chat",
-    title: "You're Invited to Chat & Play Chess",
+    path: "/play",
+    title: "Private Funstranger Challenge",
     description:
-      "Accept this private Funstranger invite to jump straight into a 1-on-1 chat and live chess game without waiting in queue.",
+      "Open this private Funstranger invite and sign in with Google to join.",
   }),
   robots: { index: false, follow: false },
 };
@@ -32,9 +32,9 @@ export default async function InvitePage({
 }) {
   const { code } = await params;
   const invite = normalizeInviteCode(code);
-  if (!invite) redirect("/chat");
+  if (!invite) redirect("/play");
 
-  const target = `/chat?invite=${invite}`;
+  const target = `/play?invite=${invite}`;
   const session = await getServerSession(authOptions);
   if (session?.user) redirect(target);
 
@@ -47,15 +47,18 @@ export default async function InvitePage({
             <ChessKnight className="size-6" />
           </div>
           <CardTitle className="text-xl">
-            <h1>Private Chess &amp; Chat Invite</h1>
+            <h1>Private Funstranger Invite</h1>
           </CardTitle>
           <CardDescription>
-            Someone invited you to a direct 1-on-1 room on Funstranger. Sign in
-            with Google in one tap to join immediately.
+            Sign in with Google to join your friend.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <SignInButton callbackUrl={target} source="invite_page" className="w-full" />
+          <SignInButton
+            callbackUrl={target}
+            source="invite_page"
+            className="w-full"
+          />
           <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5 text-success" />
             Your email and real name are never shared.

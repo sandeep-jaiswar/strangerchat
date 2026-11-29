@@ -34,7 +34,6 @@ import {
 } from "@funstranger/ui/components/dropdown-menu";
 import { Textarea } from "@funstranger/ui/components/textarea";
 import { cn } from "@funstranger/ui/lib/utils";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { PuzzleDuelPanel } from "@/components/chess/puzzle-duel-panel";
 import type {
   ChatItem,
@@ -42,7 +41,6 @@ import type {
   FriendHandshakeStatus,
   PuzzleDuelView,
 } from "@/hooks/use-stranger-chat";
-import { AD_SLOTS } from "@/lib/ads";
 
 interface ConversationProps {
   phase: Extract<ChatPhase, "chatting" | "ended">;
@@ -170,7 +168,10 @@ export function Conversation({
                 {friendPartner ? friendPartner.handle : "Stranger"}
               </p>
               {sharedTags.length > 0 && (
-                <Badge variant="secondary" className="hidden text-[10px] sm:inline-flex">
+                <Badge
+                  variant="secondary"
+                  className="hidden text-[10px] sm:inline-flex"
+                >
                   #{sharedTags[0]}
                 </Badge>
               )}
@@ -365,7 +366,6 @@ export function Conversation({
         <div className="mx-auto max-w-3xl">
           {ended ? (
             <div className="space-y-3">
-              <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
               <div className="flex gap-2">
                 <Button variant="outline" size="lg" onClick={onLeave}>
                   <ArrowLeft />
@@ -518,6 +518,7 @@ const MessageList = memo(function MessageList({
     >
       <ol
         className="ph-no-capture mx-auto flex max-w-3xl flex-col gap-1.5 px-3 py-4 sm:px-4"
+        aria-label="Game chat messages"
         aria-live="polite"
       >
         {messages.map((message, index) => {

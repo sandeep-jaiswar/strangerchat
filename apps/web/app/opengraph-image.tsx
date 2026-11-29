@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { BrandMark, BrandWordmark } from "@/lib/brand-mark";
 
-export const alt = "Funstranger - chat with strangers, make friends & play chess";
+export const alt = "Funstranger - live chess, daily puzzles, and Stockfish";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -36,11 +36,11 @@ export default function OpengraphImage() {
           flexDirection: "column",
         }}
       >
-        <span>Talk to a stranger.</span>
-        <span style={{ color: "#8f84ff" }}>Play chess &amp; make friends.</span>
+        <span>Play chess online.</span>
+        <span style={{ color: "#8f84ff" }}>Find your next move.</span>
       </div>
       <div style={{ marginTop: 36, fontSize: 30, color: "#b8b5c9" }}>
-        funstranger.in · Anonymous chat · 1+0, 3+2, 5+0 &amp; 10+0 Chess · Daily Puzzles
+        funstranger.in · Bullet, Blitz &amp; Rapid · Daily Puzzles
       </div>
     </div>,
     size,

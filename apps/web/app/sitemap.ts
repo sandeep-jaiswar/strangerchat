@@ -8,7 +8,7 @@ const routes: {
 }[] = [
   { path: "", priority: 1, changeFrequency: "weekly" },
   {
-    path: "/play-chess-with-strangers",
+    path: "/play",
     priority: 0.95,
     changeFrequency: "weekly",
   },

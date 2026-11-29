@@ -46,5 +46,7 @@ export function HeroAuthCta({
       </Button>
     );
   }
-  return <SignInButton source={source} className={className} />;
+  return (
+    <SignInButton callbackUrl="/chat" source={source} className={className} />
+  );
 }

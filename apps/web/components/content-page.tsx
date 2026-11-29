@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { Button } from "@funstranger/ui/components/button";
-import { AdSlot } from "@/components/ads/ad-slot";
-import { AD_SLOTS } from "@/lib/ads";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "./json-ld";
 import { SiteFooter } from "./site-footer";
@@ -62,21 +60,16 @@ export function ContentPage({
           </div>
         </article>
 
-        <div className="mt-12">
-          <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
-        </div>
-
         <section className="mt-12 rounded-2xl border bg-card p-8 text-center">
           <h2 className="text-2xl font-bold tracking-tight">
-            Ready to meet someone new?
+            Ready to play chess?
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Chat anonymously, play 1+0 Bullet, 3+2/5+0 Blitz, or 10+0 Rapid
-            chess, and make real friends on Funstranger.
+            Choose a live game, a private challenge, or Stockfish practice.
           </p>
           <Button asChild size="lg" className="mt-6">
-            <Link href="/chat">
-              Start chatting
+            <Link href="/play">
+              Play chess
               <ArrowRight />
             </Link>
           </Button>
