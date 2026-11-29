@@ -100,6 +100,7 @@ async function main() {
     assert.equal(inviteGate.headers().location, "/login?callbackUrl=%2Fplay%3Finvite%3Dabcdefgh");
 
     await publicPage.goto(`${BASE_URL}/puzzles`, { waitUntil: "domcontentloaded" });
+    await publicPage.getByRole("button", { name: /Back-Rank Weakness/ }).click();
     await clickMove(publicPage, "a1", "a8");
     await publicPage.getByText("Solved! (Ra8#)").waitFor({ timeout: 5000 });
 
@@ -114,6 +115,11 @@ async function main() {
     const ctxB = await createAuthedContext(browserB, BOB, { width: 390, height: 844 });
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
+    let liveSocket;
+    await pageA.routeWebSocket("**/api/ws?*", (socket) => {
+      liveSocket = socket;
+      socket.connectToServer();
+    });
     pageA.on("pageerror", (err) => {
       const text = inspect(err);
       if (text.includes("googlesyndication") || text.includes("TagError")) return;
@@ -158,6 +164,11 @@ async function main() {
     await Promise.all([pageA, pageB].map((page) =>
       page.getByRole("region", { name: "Chess board" }).waitFor(),
     ));
+
+    assert.ok(liveSocket, "The live game must use a WebSocket");
+    await liveSocket.close({ code: 1012, reason: "Test reconnect" });
+    await pageA.getByText(/online/).first().waitFor();
+    await pageA.getByRole("region", { name: "Chess board" }).waitFor();
 
     const inputA = pageA.getByRole("textbox", { name: "Message" });
     await inputA.fill("hi from alice");
