@@ -18,7 +18,6 @@ import {
   Loader2,
   RotateCcw,
   Sparkles,
-  UserRound,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -41,8 +40,7 @@ interface ChessPanelProps {
   partnerGone: boolean;
   connected: boolean;
   opponentLabel?: string;
-  /** Height of the visible viewport, to fit the board next to the chat. */
-  viewportHeight?: number;
+  home?: boolean;
   sidePanel: React.ReactNode;
   onMove: (from: string, to: string, promotion?: string) => boolean;
   onResign: () => void;
@@ -51,13 +49,30 @@ interface ChessPanelProps {
 }
 
 const PROMOTIONS = ["q", "r", "b", "n"] as const;
+const clubPieces = Object.fromEntries(
+  ["w", "b"].flatMap((color) =>
+    Object.entries({ P: "♟", R: "♜", N: "♞", B: "♝", Q: "♛", K: "♚" }).map(
+      ([piece, glyph]) => [
+        color + piece,
+        () => (
+          <span
+            aria-hidden="true"
+            className={cn("club-piece", color === "w" && "club-piece-white")}
+          >
+            {glyph}
+          </span>
+        ),
+      ],
+    ),
+  ),
+);
 
 export function ChessPanel({
   game,
   partnerGone,
   connected,
   opponentLabel = "Stranger",
-  viewportHeight,
+  home = false,
   sidePanel,
   onMove,
   onResign,
@@ -327,29 +342,17 @@ export function ChessPanel({
     }
   };
 
-  const height = viewportHeight ? `${viewportHeight}px` : "100dvh";
-  const sizing = {
-    // Phones keep room for the chat below; desktops fill the column.
-    "--board-sm": `max(10rem, calc(${height} - 25rem))`,
-    "--board-lg": `clamp(12rem, calc(${height} - var(--board-offset)), 46rem)`,
-  } as CSSProperties;
-
   return (
-    <div
-      className="grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(7rem,1fr)] gap-2 overflow-y-auto p-2 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:grid-rows-1 lg:items-start lg:gap-3 lg:p-3 lg:[--board-offset:14rem] xl:[--board-offset:11rem]"
-      style={sizing}
-    >
-      <section
-        aria-label="Chess board"
-        className="mx-auto flex w-(--board-sm) max-w-full shrink-0 flex-col gap-1.5 lg:w-(--board-lg)"
-      >
+    <div className="club-workspace">
+      <section aria-label="Chess board" className="club-game">
         <PlayerBar
           label={opponentLabel}
           color={opponent}
           ms={timeLeft(opponent)}
           advantage={material[opponent]}
           active={playing && turn === opponent}
-          badge={tcSpec.label}
+          badge={home ? undefined : tcSpec.label}
+          opponent
           status={
             partnerGone
               ? "Left"
@@ -357,19 +360,24 @@ export function ChessPanel({
                 ? undefined
                 : turn === opponent
                   ? "Thinking…"
-                  : undefined
+                  : home
+                    ? "Practice opponent"
+                    : undefined
           }
         />
 
-        <div className="relative aspect-square w-full overflow-hidden rounded-lg ring-1 ring-slate-950/10 shadow-sm dark:ring-white/10">
+        <div className="club-board relative aspect-square w-full overflow-hidden">
           <Chessboard
             options={{
               id: `game-${game.id}`,
               position: displayFen,
               boardOrientation: game.color,
+              pieces: clubPieces,
               squareStyles,
-              darkSquareStyle: { backgroundColor: "#648b87" },
-              lightSquareStyle: { backgroundColor: "#e6eee6" },
+              darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
+              lightSquareStyle: {
+                backgroundColor: "var(--chess-square-light)",
+              },
               animationDurationInMs: 150,
               allowDrawingArrows: false,
               allowDragging: playing && connected,
@@ -440,47 +448,57 @@ export function ChessPanel({
         </div>
 
         <PlayerBar
-          label="You"
+          label={home ? "Guest" : "You"}
           color={game.color}
           ms={timeLeft(game.color)}
           advantage={material[game.color]}
-          active={playing && turn === game.color}
+          active={
+            playing && turn === game.color && (!home || game.clock.running)
+          }
           status={
             firstMoveLeft !== null && turn === game.color
               ? `First move: ${Math.ceil(firstMoveLeft / 1000)}s`
               : premove
                 ? `Premove: ${premove.from}→${premove.to}`
-                : myTurn
-                  ? "Your move"
-                  : undefined
+                : home
+                  ? "Playing as White"
+                  : myTurn
+                    ? "Your move"
+                    : undefined
           }
         />
       </section>
       <aside
         aria-label="Game details"
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-card lg:h-full"
+        className={cn("club-panel", !home && "club-game-panel")}
       >
-        <div className="shrink-0 space-y-2 border-b px-3 py-2">
-          <details className="lg:hidden">
-            <summary className="cursor-pointer text-sm font-semibold">
-              Moves{" "}
-              <span className="text-muted-foreground">{game.moves.length}</span>
-            </summary>
-            <MoveList moves={game.moves} ply={viewPly} />
-          </details>
-          <div className="hidden lg:block">
+        {home && sidePanel}
+        <div
+          className={
+            home ? "club-history" : "shrink-0 space-y-2 border-b px-3 py-2"
+          }
+        >
+          <div>
             <h2 className="mb-2 text-sm font-semibold">Moves</h2>
-            <MoveList moves={game.moves} ply={viewPly} />
+            {game.moves.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Your moves will appear here.
+              </p>
+            ) : (
+              <MoveList moves={game.moves} ply={viewPly} />
+            )}
           </div>
-          <Actions
-            game={game}
-            partnerGone={partnerGone}
-            connected={connected}
-            muted={muted}
-            onToggleMute={() => setMuted((v) => !v)}
-            onResign={onResign}
-            onOffer={onOffer}
-          />
+          {(!home || game.moves.length > 0) && (
+            <Actions
+              game={game}
+              partnerGone={partnerGone}
+              connected={connected}
+              muted={muted}
+              onToggleMute={() => setMuted((v) => !v)}
+              onResign={onResign}
+              onOffer={onOffer}
+            />
+          )}
 
           {game.status === "over" && game.moves.length > 0 && (
             <MoveReviewBar
@@ -502,7 +520,7 @@ export function ChessPanel({
             />
           )}
         </div>
-        {sidePanel}
+        {!home && sidePanel}
       </aside>
     </div>
   );
@@ -792,6 +810,7 @@ function PlayerBar({
   active,
   badge,
   status,
+  opponent,
 }: {
   label: string;
   color: ChessColor;
@@ -800,52 +819,32 @@ function PlayerBar({
   active: boolean;
   badge?: string;
   status?: string;
+  opponent?: boolean;
 }) {
   const low = ms < 30_000;
   return (
-    <div className="flex h-9 items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2">
-        <span
-          className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-full border",
-            color === "white"
-              ? "bg-white text-zinc-900"
-              : "bg-zinc-900 text-white",
-          )}
-          aria-label={`Plays ${color}`}
-        >
-          <UserRound className="size-3.5" />
-        </span>
-        <span className="truncate text-sm font-medium">{label}</span>
-        {badge && (
-          <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-            {badge}
-          </Badge>
-        )}
-        {advantage > 0 && (
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-            +{advantage}
-          </span>
-        )}
-        {status && (
-          <span className="truncate text-xs text-muted-foreground">
-            {status}
-          </span>
-        )}
-      </div>
+    <div className="club-player">
       <span
-        className={cn(
-          "rounded-md px-2 py-1 font-mono text-sm tabular-nums",
-          active
-            ? low
-              ? "bg-destructive text-white"
-              : "bg-primary text-primary-foreground"
-            : "bg-muted text-muted-foreground",
-        )}
+        className={cn("club-avatar", opponent && "club-opponent")}
+        aria-label={`Plays ${color}`}
+      >
+        {opponent ? "♞" : label[0]}
+      </span>
+      <div>
+        <strong>{label}</strong>
+        <small>
+          {status ??
+            (color === "white" ? "Playing as White" : "Playing as Black")}
+          {badge ? ` · ${badge}` : ""}
+          {advantage > 0 ? ` · +${advantage}` : ""}
+        </small>
+      </div>
+      <time
+        className={cn(active && (low ? "club-clock-low" : "club-clock-active"))}
         aria-label={`${label} clock`}
       >
         {formatClock(ms)}
-      </span>
+      </time>
     </div>
   );
 }
@@ -896,12 +895,14 @@ function computeMaterialLead(chess: Chess): Record<ChessColor, number> {
 const PIECE_NAMES = { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" };
 
 const LAST_MOVE: CSSProperties = {
-  backgroundColor: "rgba(250, 204, 21, 0.45)",
+  backgroundColor: "var(--chess-square-last)",
 };
 const PREMOVE: CSSProperties = {
   backgroundColor: "rgba(56, 189, 248, 0.5)",
 };
-const SELECTED: CSSProperties = { backgroundColor: "rgba(250, 204, 21, 0.6)" };
+const SELECTED: CSSProperties = {
+  backgroundColor: "var(--chess-square-selected)",
+};
 const CHECK: CSSProperties = {
   background:
     "radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(239, 68, 68, 0.35) 60%, transparent 75%)",

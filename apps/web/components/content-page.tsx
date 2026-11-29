@@ -33,7 +33,7 @@ export function ContentPage({
 
   return (
     <div className="flex min-h-full flex-col">
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
+      <main className="club-main">
         <nav
           aria-label="Breadcrumb"
           className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground"
@@ -46,13 +46,11 @@ export function ContentPage({
         </nav>
 
         <article>
-          <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            {title}
-          </h1>
+          <h1 className="text-balance">{title}</h1>
           <p className="mt-4 text-lg text-pretty text-muted-foreground">
             {lead}
           </p>
-          <div className="mt-10 space-y-4 leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h3]:pt-2 [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+          <div className="mt-10 max-w-prose space-y-4 leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h3]:pt-2 [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
             {children}
           </div>
         </article>

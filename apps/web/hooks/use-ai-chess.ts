@@ -20,13 +20,14 @@ export interface AiGameState {
   game: ChessView;
 }
 
-function buildInitialView(
+export function buildInitialView(
   color: ChessColor,
   timeControl: TimeControlId,
+  identity = { id: `ai-${crypto.randomUUID()}`, clockAt: Date.now() },
 ): ChessView {
   const spec = getTimeControl(timeControl);
   return {
-    id: `ai-${crypto.randomUUID()}`,
+    id: identity.id,
     color,
     timeControl: spec.id,
     moves: [],
@@ -38,7 +39,7 @@ function buildInitialView(
       running: false,
       firstMoveMs: null,
     },
-    clockAt: Date.now(),
+    clockAt: identity.clockAt,
     status: "playing",
     result: null,
     reason: null,

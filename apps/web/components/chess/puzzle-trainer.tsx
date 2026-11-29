@@ -119,7 +119,7 @@ export function PuzzleTrainer() {
 
   return (
     <div className="space-y-6">
-      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
+      <div className="club-workspace">
         <PuzzleBoard
           puzzle={puzzle}
           onSolved={(solved) => void handleSolved(solved)}

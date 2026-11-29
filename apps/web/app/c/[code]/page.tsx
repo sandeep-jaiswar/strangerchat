@@ -8,9 +8,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@funstranger/ui/components/card";
-import { Logo } from "@/components/logo";
 import { SignInButton } from "@/components/sign-in-button";
 import { authOptions } from "@/lib/auth";
 import { pageMetadata } from "@/lib/site";
@@ -39,16 +37,17 @@ export default async function InvitePage({
   if (session?.user) redirect(target);
 
   return (
-    <main className="flex min-h-full flex-col items-center justify-center gap-8 px-4 py-10">
-      <Logo />
+    <main className="club-main">
+      <header className="club-intro">
+        <h1>
+          Private invite<span className="text-primary">.</span>
+        </h1>
+      </header>
       <Card className="w-full max-w-sm text-center">
         <CardHeader>
           <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <ChessKnight className="size-6" />
           </div>
-          <CardTitle className="text-xl">
-            <h1>Private Funstranger Invite</h1>
-          </CardTitle>
           <CardDescription>
             Sign in with Google to join your friend.
           </CardDescription>

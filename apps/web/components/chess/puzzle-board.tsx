@@ -90,7 +90,7 @@ function PuzzleBoardInner({
 
   const squareStyles: Record<string, CSSProperties> = {};
   if (selected) {
-    squareStyles[selected] = { backgroundColor: "rgba(250, 204, 21, 0.55)" };
+    squareStyles[selected] = { backgroundColor: "var(--chess-square-selected)" };
   }
 
   return (
@@ -109,8 +109,8 @@ function PuzzleBoardInner({
             position: chess.fen(),
             boardOrientation: side,
             squareStyles,
-            darkSquareStyle: { backgroundColor: "#7c94b4" },
-            lightSquareStyle: { backgroundColor: "#e6ebf2" },
+            darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
+            lightSquareStyle: { backgroundColor: "var(--chess-square-light)" },
             allowDragging: status !== "solved",
             onPieceDrop: ({ sourceSquare, targetSquare }) =>
               !!targetSquare &&

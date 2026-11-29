@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@funstranger/ui/globals.css";
+import "./chess-theme.css";
 import { Providers } from "@/components/providers";
 import { SiteShell } from "@/components/site-shell";
 import { JsonLd } from "@/components/json-ld";
@@ -110,8 +111,8 @@ export const viewport: Viewport = {
   // Shrink the layout (not just the visual viewport) when the mobile keyboard opens.
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#18171f" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f6ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#131411" },
   ],
 };
 

@@ -12,7 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <PostHogProvider>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >

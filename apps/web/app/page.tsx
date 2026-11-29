@@ -9,10 +9,20 @@ export const metadata: Metadata = pageMetadata({
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-full flex-col bg-slate-100 dark:bg-[#131c26]">
-      <main className="flex min-h-0 flex-1">
-        <HomeChessWorkspace />
-      </main>
-    </div>
+    <main className="club-main">
+      <header className="club-intro">
+        <p className="flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-primary uppercase">
+          <span className="size-2 rotate-45 border border-current" aria-hidden="true" />
+          The chess club
+        </p>
+        <h1>
+          Your move<span className="text-primary">.</span>
+        </h1>
+        <p className="text-base text-muted-foreground">
+          Play a game, sharpen your tactics, and find your rhythm.
+        </p>
+      </header>
+      <HomeChessWorkspace />
+    </main>
   );
 }

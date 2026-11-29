@@ -30,10 +30,15 @@ const puzzleBreadcrumbJsonLd = {
 export default function PuzzlesPage() {
   return (
     <div className="flex min-h-full flex-col">
-      <main className="w-full flex-1 space-y-4 p-3 md:p-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Free Chess Puzzles &amp; Tactics
-        </h1>
+      <main className="club-main space-y-6">
+        <header className="club-intro">
+          <h1>
+            Chess puzzles<span className="text-primary">.</span>
+          </h1>
+          <p className="text-muted-foreground">
+            Sharpen your tactics and build your daily streak.
+          </p>
+        </header>
 
         <PuzzleTrainer />
 
