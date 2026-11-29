@@ -99,7 +99,10 @@ async function main() {
     assert.equal(inviteGate.status(), 307);
     assert.equal(inviteGate.headers().location, "/login?callbackUrl=%2Fplay%3Finvite%3Dabcdefgh");
 
-    await publicPage.goto(`${BASE_URL}/puzzles`, { waitUntil: "domcontentloaded" });
+    await Promise.all([
+      publicPage.waitForResponse((res) => new URL(res.url()).pathname === "/api/puzzles"),
+      publicPage.goto(`${BASE_URL}/puzzles`, { waitUntil: "domcontentloaded" }),
+    ]);
     await publicPage.getByRole("button", { name: /Back-Rank Weakness/ }).click();
     await clickMove(publicPage, "a1", "a8");
     await publicPage.getByText("Solved! (Ra8#)").waitFor({ timeout: 5000 });
@@ -167,7 +170,7 @@ async function main() {
 
     assert.ok(liveSocket, "The live game must use a WebSocket");
     await liveSocket.close({ code: 1012, reason: "Test reconnect" });
-    await pageA.getByText(/online/).first().waitFor();
+    await pageA.getByRole("banner").getByText(/\d+ online/).waitFor();
     await pageA.getByRole("region", { name: "Chess board" }).waitFor();
 
     const inputA = pageA.getByRole("textbox", { name: "Message" });

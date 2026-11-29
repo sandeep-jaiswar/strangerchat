@@ -255,14 +255,13 @@ export function Conversation({
                 friendStatus === "accepted"
               }
               onClick={onAddFriend}
-              title="Add friend"
             >
               {friendStatus === "accepted" ? (
                 <UserCheck className="size-4 text-success" />
               ) : (
                 <UserPlus className="size-4" />
               )}
-              <span className="hidden sm:inline">
+              <span className="sr-only sm:not-sr-only">
                 {friendStatus === "accepted"
                   ? "Friends"
                   : friendStatus === "pending_me"
