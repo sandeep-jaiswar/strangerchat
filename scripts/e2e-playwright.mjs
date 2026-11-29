@@ -187,10 +187,9 @@ async function main() {
     assert.ok(!bodyTextA?.includes("fuck"), "Profanity must be censored by obscenity");
 
     console.log("4. Playing Fool's Mate to checkmate...");
-    const aliceIsWhite = await pageA
-      .getByText("Chess game started — you're playing white.")
-      .isVisible()
-      .catch(() => false);
+    const firstSquare = await pageA.getByRole("region", { name: "Chess board" })
+      .locator("[data-square]").first().getAttribute("data-square");
+    const aliceIsWhite = firstSquare === "a8";
     const whitePage = aliceIsWhite ? pageA : pageB;
     const blackPage = aliceIsWhite ? pageB : pageA;
 
@@ -213,8 +212,8 @@ async function main() {
 
     console.log("5. Verifying Postgres Elo update + mutual Add Friend + persistent DM...");
     await blackPage.getByRole("banner").getByRole("button", { name: /Friends/i }).click();
-    await blackPage.getByText(/Chess record: 1W · 0L · 0D/).waitFor({ timeout: 10000 });
-    await blackPage.getByText("Elo 1216").waitFor({ timeout: 5000 });
+    await blackPage.getByText(/Chess: 1W · 0L · 0D/).waitFor({ timeout: 10000 });
+    await blackPage.getByText(/1216$/).last().waitFor({ timeout: 5000 });
     const replay = await blackPage.getByRole("link").filter({ hasText: / vs / }).first().getAttribute("href");
     assert.match(replay, /^\/game\//);
     const anonymousReplay = await browserA.newContext();
@@ -237,7 +236,7 @@ async function main() {
     ]);
 
     await pageA.getByRole("banner").getByRole("button", { name: /Friends/i }).click();
-    await pageA.getByRole("button", { name: "Message", exact: true }).first().click();
+    await pageA.getByRole("button", { name: /^Message / }).first().click();
     const dmInput = pageA.locator('textarea[placeholder^="Message "]');
     await dmInput.fill("GG! Let us play again later");
     await dmInput.press("Enter");
@@ -245,7 +244,7 @@ async function main() {
     await pageA.getByRole("button", { name: "Close drawer" }).click();
 
     await pageB.getByRole("banner").getByRole("button", { name: /Friends/i }).click();
-    await pageB.getByRole("button", { name: "Message", exact: true }).first().click();
+    await pageB.getByRole("button", { name: /^Message / }).first().click();
     await pageB.getByText("GG! Let us play again later").waitFor({ timeout: 10000 });
     await pageB.getByRole("button", { name: "Close drawer" }).click();
 
@@ -268,12 +267,12 @@ async function main() {
     await pageA.getByRole("button", { name: "Find a new opponent" }).click();
     await pageB.getByRole("button", { name: "Find a new opponent" }).click();
     await Promise.all([
-      pageA.getByText("Looking for a stranger…").waitFor({ timeout: 5000 }),
-      pageB.getByText("Looking for a stranger…").waitFor({ timeout: 5000 }),
+      pageA.getByRole("heading", { name: /Looking for a .* chess partner/ }).waitFor({ timeout: 5000 }),
+      pageB.getByRole("heading", { name: /Looking for a .* chess partner/ }).waitFor({ timeout: 5000 }),
     ]);
     await pageA.waitForTimeout(1500);
-    assert.equal(await pageA.getByText("Looking for a stranger…").isVisible(), true, "Blocked users must stay separate");
-    assert.equal(await pageB.getByText("Looking for a stranger…").isVisible(), true, "Blocked users must stay separate");
+    assert.equal(await pageA.getByRole("heading", { name: /Looking for a .* chess partner/ }).isVisible(), true, "Blocked users must stay separate");
+    assert.equal(await pageB.getByRole("heading", { name: /Looking for a .* chess partner/ }).isVisible(), true, "Blocked users must stay separate");
 
     assert.deepEqual(errors, [], `Unexpected browser errors: ${errors.join("; ")}`);
     console.log("ALL E2E FLOWS PASSED WITH 2 PLAYWRIGHT INSTANCES!");
