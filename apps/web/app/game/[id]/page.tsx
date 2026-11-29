@@ -47,32 +47,15 @@ export default async function GameReplayPage({
   return (
     <div className="flex min-h-full flex-col">
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground">
-              Public Chess Replay
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              {game.whiteHandle} ({game.whiteRating}) vs {game.blackHandle} (
-              {game.blackRating})
-            </h1>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link href="/play">
-                <ChessKnight />
-                Play Chess
-                <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/leaderboard">
-                <Trophy />
-                Leaderboard
-              </Link>
-            </Button>
-          </div>
-        </div>
+        <header>
+          <p className="text-xs font-medium text-muted-foreground">
+            Public Chess Replay
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+            {game.whiteHandle} ({game.whiteRating}) vs {game.blackHandle} (
+            {game.blackRating})
+          </h1>
+        </header>
 
         <GameReplay
           id={game.id}
@@ -85,6 +68,24 @@ export default async function GameReplayPage({
           timeControl={game.timeControl}
           moves={game.moves}
         />
+        <nav
+          aria-label="Chess destinations"
+          className="flex flex-wrap gap-2 border-t pt-4"
+        >
+          <Button asChild>
+            <Link href="/play">
+              <ChessKnight />
+              Play Chess
+              <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/leaderboard">
+              <Trophy />
+              Leaderboard
+            </Link>
+          </Button>
+        </nav>
       </main>
     </div>
   );

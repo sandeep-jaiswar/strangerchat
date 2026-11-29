@@ -6,7 +6,7 @@ import {
   Check,
   ChessKnight,
   Flag,
-  MoreVertical,
+  Shield,
   SendHorizontal,
   ShieldBan,
   SkipForward,
@@ -276,12 +276,13 @@ export function Conversation({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  size="icon-sm"
-                  variant="ghost"
+                  size="sm"
+                  variant="outline"
                   disabled={!connected}
                   aria-label="Safety options"
                 >
-                  <MoreVertical className="size-4" />
+                  <Shield className="size-4" />
+                  Safety
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">

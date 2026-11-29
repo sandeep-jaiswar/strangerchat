@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChessKnight, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@funstranger/ui/components/button";
 import { PuzzleTrainer } from "@/components/chess/puzzle-trainer";
 import { JsonLd } from "@/components/json-ld";
@@ -30,41 +30,19 @@ const puzzleBreadcrumbJsonLd = {
 export default function PuzzlesPage() {
   return (
     <div className="flex min-h-full flex-col">
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-8 sm:px-6 sm:py-12">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <Link href="/" className="hover:text-foreground">
-            {SITE_NAME}
-          </Link>
-          <ChevronRight className="size-3.5" aria-hidden />
-          <span className="text-foreground">Free Chess Puzzles</span>
-        </nav>
-
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium tracking-wider text-primary uppercase">
-              <ChessKnight className="size-4" />
-              Warm up your tactics
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Free Chess Puzzles &amp; Tactics
-            </h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">
-              Solve quick mate-in-one and tactical puzzles right in your
-              browser, then jump into a live match.
-            </p>
-          </div>
-          <Button asChild size="lg">
-            <Link href="/play">
-              Play chess
-              <ArrowRight />
-            </Link>
-          </Button>
-        </div>
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
+          Free Chess Puzzles &amp; Tactics
+        </h1>
 
         <PuzzleTrainer />
+
+        <Button asChild variant="outline">
+          <Link href="/play">
+            Play chess
+            <ArrowRight />
+          </Link>
+        </Button>
 
         <section className="grid gap-4 border-t pt-8 sm:grid-cols-2">
           <div className="rounded-xl border bg-card p-5">
