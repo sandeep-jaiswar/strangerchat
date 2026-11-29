@@ -27,9 +27,9 @@ export function HomeChessWorkspace() {
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col xl:flex-row">
-      <section className="flex min-w-0 flex-1 flex-col justify-center px-3 py-5 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-[min(100%,42rem)]">
+    <div className="flex min-h-full w-full flex-1 flex-col xl:flex-row">
+      <section className="flex min-w-0 flex-1 flex-col justify-center px-3 py-4 sm:px-5 lg:px-7">
+        <div className="mx-auto w-full max-w-[min(100%,52rem)]">
           <div className="mb-2 flex items-center justify-between gap-3 px-1">
             <div className="flex min-w-0 items-center gap-2">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-primary shadow-sm">
@@ -47,7 +47,7 @@ export function HomeChessWorkspace() {
             </Badge>
           </div>
 
-          <div className="rounded-xl border bg-card p-2 shadow-sm sm:p-3">
+          <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-20rem))] rounded-xl border bg-card p-2 shadow-sm sm:p-3">
             <PuzzleBoard puzzle={puzzle} onSolved={() => setSolved(true)} />
           </div>
 
@@ -73,7 +73,7 @@ export function HomeChessWorkspace() {
         </div>
       </section>
 
-      <aside className="flex w-full shrink-0 flex-col border-t bg-background/80 xl:w-[21rem] xl:border-l xl:border-t-0">
+      <aside className="flex w-full shrink-0 flex-col border-t bg-background/70 xl:w-[22rem] xl:border-l xl:border-t-0">
         <div className="border-b p-4">
           <h1 className="text-base font-semibold">Play chess on Funstranger</h1>
           <p className="mt-1 text-sm text-muted-foreground">
