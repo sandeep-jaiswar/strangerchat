@@ -701,9 +701,6 @@ export function useStrangerchat(initialInviteCode?: string | null) {
           socket.send(
             JSON.stringify({ type: "join_invite", code } satisfies ClientEvent),
           );
-          if (location.search.includes("invite=")) {
-            window.history.replaceState({}, "", "/chat");
-          }
         }
       };
       socket.onmessage = (message) => {
@@ -772,6 +769,13 @@ export function useStrangerchat(initialInviteCode?: string | null) {
           );
         } else if (event.type === "safety_ack") {
           toast.success(event.message);
+        }
+        if (event.type === "matched" || event.type === "invite_failed") {
+          const url = new URL(location.href);
+          if (url.searchParams.has("invite")) {
+            url.searchParams.delete("invite");
+            window.history.replaceState(window.history.state, "", url);
+          }
         }
         dispatch({ type: "server", event });
       };
