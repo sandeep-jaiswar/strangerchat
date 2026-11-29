@@ -598,9 +598,10 @@ test("prefers matching strangers with overlapping interest tags", async () => {
     "bob and carol match by shared tag",
   );
   const matchedEvent = bob.events.find((e) => e.type === "matched");
-  assert.deepEqual(matchedEvent?.type === "matched" && matchedEvent.sharedTags, [
-    "chess",
-  ]);
+  assert.deepEqual(
+    matchedEvent?.type === "matched" && matchedEvent.sharedTags,
+    ["chess"],
+  );
   assert.equal(last(alice), "searching");
 });
 
@@ -673,13 +674,20 @@ test("direct invite links pair two users across instances and guard edge cases",
   const alice = await connect(hubA, aliceId);
   const bob = await connect(hubB, bobId);
 
-  alice.deliver({ type: "create_invite", mode: "chess", timeControl: "bullet_1_0" });
+  alice.deliver({
+    type: "create_invite",
+    mode: "chess",
+    timeControl: "bullet_1_0",
+  });
   await until(() => !!lastOf(alice, "invite_created"), "invite created");
   const code = lastOf(alice, "invite_created")!.code;
 
   // Same user cannot join their own invite.
   alice.deliver({ type: "join_invite", code });
-  await until(() => lastOf(alice, "invite_failed")?.reason === "self", "self join rejected");
+  await until(
+    () => lastOf(alice, "invite_failed")?.reason === "self",
+    "self join rejected",
+  );
 
   // Joiner on another instance pairs immediately into Bullet 1+0.
   bob.deliver({ type: "join_invite", code });
@@ -699,6 +707,61 @@ test("direct invite links pair two users across instances and guard edge cases",
   );
 });
 
+test("chess-only rollout keeps legacy private invites and retires the public chat queue", async () => {
+  const prefix = `test:${randomUUID()}:`;
+  const settings = {
+    redisUrl: REDIS_URL,
+    prefix,
+    tickMs: TICK_MS,
+    sessionTtlMs: SESSION_TTL_MS,
+  };
+  const legacy = new Hub(settings);
+  const chessOnly = new Hub({ ...settings, allowStrangerMatchmaking: false });
+  hubs.push(legacy, chessOnly);
+
+  const host = await connect(legacy, "legacy-inviter");
+  host.deliver({ type: "create_invite", mode: "chat" });
+  await until(() => !!lastOf(host, "invite_created"), "legacy invite created");
+  const code = lastOf(host, "invite_created")!.code;
+
+  const guest = await connect(chessOnly, "legacy-invite-guest");
+  guest.deliver({ type: "find", mode: "chat" });
+  await until(
+    () => lastOf(guest, "error")?.code === "invalid_message",
+    "public chat retired",
+  );
+  assert.equal(lastOf(guest, "searching"), undefined);
+
+  host.close();
+  // Allow the session janitor to reap the disconnected session while the invite is still valid.
+  await sleep(SESSION_TTL_MS + TICK_MS * 3);
+  const resumed = await connect(chessOnly, host.userId, host.sid);
+  guest.deliver({ type: "join_invite", code });
+  await until(
+    () =>
+      lastOf(resumed, "matched")?.mode === "chat" &&
+      lastOf(guest, "matched")?.mode === "chat",
+    "legacy invite opened the original private room",
+  );
+  assert.equal(lastOf(guest, "chess_game"), undefined);
+
+  resumed.deliver({
+    type: "create_invite",
+    mode: "chat",
+    timeControl: "blitz_3_2",
+  });
+  await until(
+    () => lastOf(resumed, "invite_created")?.mode === "chess",
+    "new invite is chess",
+  );
+  const chessInvite = lastOf(resumed, "invite_created")!;
+  guest.deliver({ type: "join_invite", code: chessInvite.code });
+  await until(
+    () => lastOf(guest, "chess_game")?.game.timeControl === "blitz_3_2",
+    "new invite opened the selected chess game",
+  );
+});
+
 test("in-chat puzzle duel pairs, syncs progress, and declares winner", async () => {
   const [hubA, hubB] = cluster();
   const alice = await connect(hubA, `duel-a-${randomUUID()}`);
@@ -712,7 +775,9 @@ test("in-chat puzzle duel pairs, syncs progress, and declares winner", async () 
   );
   bob.deliver({ type: "puzzle_duel_response", accept: true });
   await until(
-    () => !!lastOf(alice, "puzzle_duel_start") && !!lastOf(bob, "puzzle_duel_start"),
+    () =>
+      !!lastOf(alice, "puzzle_duel_start") &&
+      !!lastOf(bob, "puzzle_duel_start"),
     "puzzle duel starts",
   );
   const duelId = lastOf(alice, "puzzle_duel_start")!.id;
@@ -732,7 +797,8 @@ test("in-chat puzzle duel pairs, syncs progress, and declares winner", async () 
     finished: true,
   });
   await until(
-    () => !!lastOf(alice, "puzzle_duel_over") && !!lastOf(bob, "puzzle_duel_over"),
+    () =>
+      !!lastOf(alice, "puzzle_duel_over") && !!lastOf(bob, "puzzle_duel_over"),
     "duel finishes",
   );
   assert.equal(lastOf(alice, "puzzle_duel_over")!.winner, "me");
@@ -784,7 +850,10 @@ test("online friends can challenge each other directly to a chess match", async 
     friendId: bobId,
     timeControl: "blitz_3_2",
   });
-  await until(() => !!lastOf(bob, "friend_challenge"), "bob receives challenge");
+  await until(
+    () => !!lastOf(bob, "friend_challenge"),
+    "bob receives challenge",
+  );
   const challenge = lastOf(bob, "friend_challenge")!;
   assert.equal(challenge.timeControl, "blitz_3_2");
 
@@ -869,7 +938,10 @@ test("mid-chat partners can start a second chess game with a different time cont
   await chatting(alice, bob);
 
   alice.deliver({ type: "chess_invite", timeControl: "bullet_1_0" });
-  await until(() => lastOf(bob, "chess_invite")?.from === "them", "first invite");
+  await until(
+    () => lastOf(bob, "chess_invite")?.from === "them",
+    "first invite",
+  );
   bob.deliver({ type: "chess_invite_response", accept: true });
   await until(() => !!lastOf(alice, "chess_game"), "first game starts");
   const firstId = lastOf(alice, "chess_game")!.game.id;
@@ -927,7 +999,9 @@ test("puzzle duel clears active lock on leave and delivers held puzzle_duel_over
   );
   bob.deliver({ type: "puzzle_duel_response", accept: true });
   await until(
-    () => !!lastOf(alice, "puzzle_duel_start") && !!lastOf(bob, "puzzle_duel_start"),
+    () =>
+      !!lastOf(alice, "puzzle_duel_start") &&
+      !!lastOf(bob, "puzzle_duel_start"),
     "puzzle duel starts",
   );
   const duel = lastOf(alice, "puzzle_duel_start")!;
@@ -955,8 +1029,14 @@ test("puzzle duel clears active lock on leave and delivers held puzzle_duel_over
     mistakes: 0,
     finished: true,
   });
-  await until(() => !!lastOf(alice, "puzzle_duel_over"), "alice gets duel over");
-  assert.equal(lastOf(alice, "puzzle_duel_over")!.me.solved, duel.puzzleIds.length);
+  await until(
+    () => !!lastOf(alice, "puzzle_duel_over"),
+    "alice gets duel over",
+  );
+  assert.equal(
+    lastOf(alice, "puzzle_duel_over")!.me.solved,
+    duel.puzzleIds.length,
+  );
 
   // When Bob reconnects within the grace period, held puzzle_duel_over arrives.
   const bobReconnected = await connect(hubB, bobUid, bobSid);
@@ -968,12 +1048,14 @@ test("puzzle duel clears active lock on leave and delivers held puzzle_duel_over
   // Start a second duel, then have Alice leave mid-duel; Alice & Carol must be able to duel right away.
   bobReconnected.deliver({ type: "puzzle_duel_invite" });
   await until(
-    () => alice.events.filter((e) => e.type === "puzzle_duel_invite").length === 2,
+    () =>
+      alice.events.filter((e) => e.type === "puzzle_duel_invite").length === 2,
     "second duel invite delivered",
   );
   alice.deliver({ type: "puzzle_duel_response", accept: true });
   await until(
-    () => alice.events.filter((e) => e.type === "puzzle_duel_start").length === 2,
+    () =>
+      alice.events.filter((e) => e.type === "puzzle_duel_start").length === 2,
     "second duel starts",
   );
 

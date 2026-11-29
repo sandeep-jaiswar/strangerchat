@@ -65,6 +65,8 @@ export interface HubOptions {
   redisUrl: string;
   /** Namespace for Redis keys, so tests can run in isolation. */
   prefix?: string;
+  /** Enables the previous public queue for rollout compatibility tests. */
+  allowStrangerMatchmaking?: boolean;
   /** How often sessions are refreshed, the queue re-matched, dead sessions reaped and sockets pinged. */
   tickMs?: number;
   /**
@@ -111,9 +113,7 @@ interface ChatCommands {
   scChessInvite(...args: Args): Promise<number>;
   scChessInviteRespond(...args: Args): Promise<number>;
   scCreateInvite(...args: Args): Promise<number>;
-  scJoinInvite(
-    ...args: Args
-  ): Promise<"ok" | "not_found" | "self" | "blocked">;
+  scJoinInvite(...args: Args): Promise<"ok" | "not_found" | "self" | "blocked">;
   scPairDirect(...args: Args): Promise<"ok" | "unavailable">;
   scPartner(...args: Args): Promise<[string?, string?]>;
 }
@@ -127,6 +127,7 @@ export class Hub {
   private readonly redis: Redis & ChatCommands;
   private readonly subscriber: Redis;
   private readonly prefix: string;
+  private readonly allowStrangerMatchmaking: boolean;
   private readonly tickMs: number;
   private readonly sessionTtlMs: number;
   private readonly rematchBlockMs: number;
@@ -140,6 +141,7 @@ export class Hub {
 
   constructor(options: HubOptions) {
     this.prefix = options.prefix ?? "sc:";
+    this.allowStrangerMatchmaking = options.allowStrangerMatchmaking ?? true;
     this.tickMs = options.tickMs ?? 5_000;
     this.sessionTtlMs = options.sessionTtlMs ?? 20_000;
     this.rematchBlockMs = options.rematchBlockMs ?? 15_000;
@@ -204,7 +206,11 @@ export class Hub {
         const blockKey = `${this.prefix}blocked:${userId}`;
         if (blocked.length > 0) {
           // Replace atomically so concurrent tabs running matchOne never observe an empty block set.
-          await this.redis.multi().del(blockKey).sadd(blockKey, ...blocked).exec();
+          await this.redis
+            .multi()
+            .del(blockKey)
+            .sadd(blockKey, ...blocked)
+            .exec();
         } else {
           await this.redis.del(blockKey);
         }
@@ -341,6 +347,14 @@ export class Hub {
     switch (event.type) {
       case "find": {
         const mode = event.mode ?? "chat";
+        if (mode === "chat" && !this.allowStrangerMatchmaking) {
+          this.send(connection, {
+            type: "error",
+            code: "invalid_message",
+            message: "Open the Play lobby to find a chess opponent.",
+          });
+          return;
+        }
         const tc = getTimeControl(event.timeControl);
         const modeKey = mode === "chess" ? `chess:${tc.id}` : "chat";
         const tags = normalizeTags(event.tags);
@@ -362,7 +376,9 @@ export class Hub {
         return;
       }
       case "create_invite": {
-        const mode = event.mode ?? "chat";
+        const mode = this.allowStrangerMatchmaking
+          ? (event.mode ?? "chat")
+          : "chess";
         const tc = getTimeControl(event.timeControl);
         const modeKey = mode === "chess" ? `chess:${tc.id}` : "chat";
         const code = randomBytes(6).toString("base64url");
@@ -530,11 +546,7 @@ export class Hub {
           promotion: event.promotion,
         });
         const nextFen = chess.fen();
-        const { rep, isThreefold } = updateRepetitionMap(
-          fen,
-          nextFen,
-          repJson,
-        );
+        const { rep, isThreefold } = updateRepetitionMap(fen, nextFen, repJson);
         played = {
           san,
           ...outcome(chess, isThreefold),
@@ -626,7 +638,10 @@ export class Hub {
     );
     const online =
       isLeader === "OK"
-        ? await this.redis.scTick(...this.common(now))
+        ? await this.redis.scTick(
+            ...this.common(now),
+            this.allowStrangerMatchmaking ? "all" : "chess",
+          )
         : await this.redis.scard(`${this.prefix}online_users`);
     if (isLeader === "OK") void this.flushEndedGames();
     if (online !== this.online) {
@@ -711,7 +726,10 @@ export class Hub {
     timeControl: TimeControlId,
   ) {
     if (friendId === connection.userId) {
-      this.send(connection, { type: "friend_challenge_failed", reason: "self" });
+      this.send(connection, {
+        type: "friend_challenge_failed",
+        reason: "self",
+      });
       return;
     }
     if (hasDatabase()) {
@@ -736,7 +754,10 @@ export class Hub {
     );
     const liveSids: string[] = [];
     if (candidateSids.length > 0) {
-      const conns = await this.redis.hmget(`${this.prefix}conn`, ...candidateSids);
+      const conns = await this.redis.hmget(
+        `${this.prefix}conn`,
+        ...candidateSids,
+      );
       for (let i = 0; i < candidateSids.length; i++) {
         if (conns[i]) liveSids.push(candidateSids[i]!);
       }
@@ -780,13 +801,15 @@ export class Hub {
     } satisfies ServerEvent);
 
     await Promise.all(
-      liveSids.map((sid) => this.redis.publish(this.channel(sid), incomingPayload)),
+      liveSids.map((sid) =>
+        this.redis.publish(this.channel(sid), incomingPayload),
+      ),
     );
     if (hasDatabase()) {
       void sendUserPush(friendId, {
         title: "Funstranger Chess Challenge",
         body: `${me?.handle ?? "A friend"} challenged you to ${getTimeControl(timeControl).label} chess!`,
-        url: "/chat",
+        url: "/play",
       }).catch(() => undefined);
     }
     this.send(connection, {
@@ -878,12 +901,18 @@ export class Hub {
         );
       }
     }
-    await this.redis.sadd(`${this.prefix}blocked:${connection.userId}`, partnerUid);
+    await this.redis.sadd(
+      `${this.prefix}blocked:${connection.userId}`,
+      partnerUid,
+    );
     if (
       (await this.redis.exists(`${this.prefix}blocked:${partnerUid}`)) ||
       (await this.redis.sismember(`${this.prefix}online_users`, partnerUid))
     ) {
-      await this.redis.sadd(`${this.prefix}blocked:${partnerUid}`, connection.userId);
+      await this.redis.sadd(
+        `${this.prefix}blocked:${partnerUid}`,
+        connection.userId,
+      );
     }
     await this.redis.scLeave(...this.common(now), connection.sid);
     captureServerEvent(
@@ -930,16 +959,25 @@ export class Hub {
     await Promise.all([
       this.redis.publish(
         this.channel(connection.sid),
-        JSON.stringify({ type: "puzzle_duel_invite", from: "me" } satisfies ServerEvent),
+        JSON.stringify({
+          type: "puzzle_duel_invite",
+          from: "me",
+        } satisfies ServerEvent),
       ),
       this.redis.publish(
         this.channel(partnerSid),
-        JSON.stringify({ type: "puzzle_duel_invite", from: "them" } satisfies ServerEvent),
+        JSON.stringify({
+          type: "puzzle_duel_invite",
+          from: "them",
+        } satisfies ServerEvent),
       ),
     ]);
   }
 
-  private async handlePuzzleDuelResponse(connection: Connection, accept: boolean) {
+  private async handlePuzzleDuelResponse(
+    connection: Connection,
+    accept: boolean,
+  ) {
     const [partnerSid] = await this.redis.scPartner(
       ...this.common(Date.now()),
       connection.sid,
@@ -1002,8 +1040,18 @@ export class Hub {
         stateA: JSON.stringify(emptyState),
         stateB: JSON.stringify(emptyState),
       }),
-      this.redis.set(`${this.prefix}duel_active:${sidA}`, duelId, "EX", activeTtlSec),
-      this.redis.set(`${this.prefix}duel_active:${sidB}`, duelId, "EX", activeTtlSec),
+      this.redis.set(
+        `${this.prefix}duel_active:${sidA}`,
+        duelId,
+        "EX",
+        activeTtlSec,
+      ),
+      this.redis.set(
+        `${this.prefix}duel_active:${sidB}`,
+        duelId,
+        "EX",
+        activeTtlSec,
+      ),
     ]);
     await this.redis.expire(key, 600);
 
@@ -1030,7 +1078,9 @@ export class Hub {
     connection: Connection,
     event: Extract<ClientEvent, { type: "puzzle_duel_progress" }>,
   ) {
-    if ((await this.redis.exists(`${this.prefix}duel_done:${event.duelId}`)) === 1) {
+    if (
+      (await this.redis.exists(`${this.prefix}duel_done:${event.duelId}`)) === 1
+    ) {
       return;
     }
     const key = `${this.prefix}duel:${event.duelId}`;
@@ -1353,7 +1403,11 @@ function compareDuelStates(
 ): "me" | "them" | "draw" {
   if (a.solved !== b.solved) return a.solved > b.solved ? "me" : "them";
   if (a.mistakes !== b.mistakes) return a.mistakes < b.mistakes ? "me" : "them";
-  if (a.finishedAt !== null && b.finishedAt !== null && a.finishedAt !== b.finishedAt) {
+  if (
+    a.finishedAt !== null &&
+    b.finishedAt !== null &&
+    a.finishedAt !== b.finishedAt
+  ) {
     return a.finishedAt < b.finishedAt ? "me" : "them";
   }
   if (a.finished !== b.finished) return a.finished ? "me" : "them";

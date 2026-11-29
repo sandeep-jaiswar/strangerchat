@@ -20,15 +20,14 @@ export default function PrivacyPage() {
         When you sign in with Google we receive your name, email address and
         profile picture. We use them only to identify your account. They are
         never shown to people you chat with — other users only see your
-        anonymous Funstranger handle if you become mutual friends.
+        anonymous Funstranger handle in player profiles, leaderboards, and
+        completed games.
       </p>
       <h2>Messages and chess games</h2>
       <p>
-        Stranger chat messages are relayed in real time between you and your
-        chat partner and are not stored on our servers once delivered. If two
-        users mutually accept a friend request, direct messages between those
-        friends and completed chess game records/ratings are stored so you can
-        stay connected.
+        In-game chat messages are relayed between players and are not kept once
+        delivered. We store completed chess games and ratings, and we store
+        direct messages between mutual friends.
       </p>
       <h2>Safety and moderation records</h2>
       <p>

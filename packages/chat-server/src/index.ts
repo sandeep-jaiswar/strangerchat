@@ -30,6 +30,10 @@ export function redisPrefix(
 export function getHub(): Hub {
   const redisUrl = process.env.REDIS_URL ?? process.env.KV_URL;
   if (!redisUrl) throw new Error("REDIS_URL is not set.");
-  hub ??= new Hub({ redisUrl, prefix: redisPrefix() });
+  hub ??= new Hub({
+    redisUrl,
+    prefix: redisPrefix(),
+    allowStrangerMatchmaking: false,
+  });
   return hub;
 }
