@@ -86,7 +86,7 @@ async function main() {
   const errors = [];
 
   try {
-    console.log("1. Checking public pages, AdSense, ConsentBanner & /puzzles...");
+    console.log("1. Checking public pages, anonymous puzzles, and the sign-in return path...");
     const publicCtx = await browserA.newContext({ viewport: { width: 1280, height: 860 } });
     publicCtx.setDefaultTimeout(60000);
     publicCtx.setDefaultNavigationTimeout(60000);
@@ -95,13 +95,9 @@ async function main() {
 
     await publicPage.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded" });
     await publicPage.getByRole("heading", { level: 1 }).waitFor();
-    const adsScript = publicPage.locator('head script[src*="adsbygoogle.js?client=ca-pub-3834685478743012"]');
-    assert.equal(await adsScript.count(), 1, "AdSense script must be present in <head>");
-
-    const acceptCookies = publicPage.getByRole("button", { name: "Accept all" });
-    if (await acceptCookies.isVisible().catch(() => false)) {
-      await acceptCookies.click();
-    }
+    const inviteGate = await publicPage.request.get(`${BASE_URL}/play?invite=abcdefgh`, { maxRedirects: 0 });
+    assert.equal(inviteGate.status(), 307);
+    assert.equal(inviteGate.headers().location, "/login?callbackUrl=%2Fplay%3Finvite%3Dabcdefgh");
 
     await publicPage.goto(`${BASE_URL}/puzzles`, { waitUntil: "domcontentloaded" });
     await clickMove(publicPage, "a1", "a8");
@@ -205,6 +201,16 @@ async function main() {
     await blackPage.getByRole("banner").getByRole("button", { name: /Friends/i }).click();
     await blackPage.getByText(/Chess record: 1W · 0L · 0D/).waitFor({ timeout: 10000 });
     await blackPage.getByText("Elo 1216").waitFor({ timeout: 5000 });
+    const replay = await blackPage.getByRole("link").filter({ hasText: / vs / }).first().getAttribute("href");
+    assert.match(replay, /^\/game\//);
+    const anonymousReplay = await browserA.newContext();
+    try {
+      const page = await anonymousReplay.newPage();
+      await page.goto(new URL(replay, BASE_URL).href);
+      await page.getByText("Public Chess Replay").waitFor();
+    } finally {
+      await anonymousReplay.close();
+    }
     await blackPage.getByRole("button", { name: "Close drawer" }).click();
 
     await pageA.getByRole("button", { name: "Add friend" }).click();
@@ -228,6 +234,14 @@ async function main() {
     await pageB.getByRole("button", { name: "Message", exact: true }).first().click();
     await pageB.getByText("GG! Let us play again later").waitFor({ timeout: 10000 });
     await pageB.getByRole("button", { name: "Close drawer" }).click();
+
+    await Promise.all([pageA.reload(), pageB.reload()]);
+    await pageA.getByRole("button", { name: "Challenge a friend" }).click();
+    const challenge = await pageA.getByRole("textbox", { name: "Invite URL" }).inputValue();
+    await pageB.goto(challenge);
+    await Promise.all([pageA, pageB].map((page) =>
+      page.getByRole("region", { name: "Chess board" }).waitFor(),
+    ));
 
     console.log("6. Verifying Block & Skip prevents re-matching...");
     await pageA.getByRole("button", { name: "Safety options" }).click();
