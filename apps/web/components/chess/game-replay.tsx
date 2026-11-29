@@ -87,9 +87,9 @@ export function GameReplay({
   const squareStyles: Record<string, CSSProperties> = {};
   if (lastMove) {
     squareStyles[lastMove.from] = {
-      backgroundColor: "rgba(250, 204, 21, 0.45)",
+      backgroundColor: "var(--chess-square-last)",
     };
-    squareStyles[lastMove.to] = { backgroundColor: "rgba(250, 204, 21, 0.45)" };
+    squareStyles[lastMove.to] = { backgroundColor: "var(--chess-square-last)" };
   }
 
   const copyShareUrl = async () => {
@@ -162,8 +162,8 @@ export function GameReplay({
               position: current.fen,
               boardOrientation: orientation,
               squareStyles,
-              darkSquareStyle: { backgroundColor: "#7c94b4" },
-              lightSquareStyle: { backgroundColor: "#e6ebf2" },
+              darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
+              lightSquareStyle: { backgroundColor: "var(--chess-square-light)" },
               allowDragging: false,
             }}
           />

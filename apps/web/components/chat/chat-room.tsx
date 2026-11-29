@@ -176,7 +176,7 @@ export function ChatRoom({
       className="relative flex h-dvh flex-col overflow-hidden"
       style={height ? { height } : undefined}
     >
-      <header className="shrink-0 border-b bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="shrink-0 border-b bg-card pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
           <Logo />
           <div className="flex items-center gap-1.5">
@@ -271,7 +271,7 @@ export function ChatRoom({
         <ChessNavigation />
         <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
           {game ? (
-            <div className="flex min-h-0 min-w-0 flex-1 bg-slate-100 dark:bg-[#131c26]">
+            <div className="flex min-h-0 min-w-0 flex-1 bg-background">
               <ChessPanel
                 game={game}
                 partnerGone={inChat && chat.phase === "ended"}

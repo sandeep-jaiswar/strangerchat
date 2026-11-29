@@ -19,7 +19,7 @@ export function ChessNavigation() {
   return (
     <nav
       aria-label="Chess"
-      className="grid shrink-0 grid-cols-3 gap-1 border-b bg-background p-1.5 xl:w-40 xl:auto-rows-min xl:grid-cols-1 xl:border-r xl:border-b-0 xl:p-2"
+      className="grid shrink-0 grid-cols-3 gap-1 border-b bg-card p-1.5 xl:w-52 xl:auto-rows-min xl:grid-cols-1 xl:border-r xl:border-b-0 xl:px-4 xl:py-6"
     >
       {links.map(({ href, label, icon: Icon }) => {
         const active =
@@ -30,8 +30,8 @@ export function ChessNavigation() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-9 items-center justify-center gap-1.5 rounded-md px-1 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground xl:justify-start xl:px-2",
-              active && "bg-primary/10 text-primary",
+              "flex min-h-11 items-center justify-center gap-2.5 rounded-lg px-1 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground xl:justify-start xl:px-3",
+              active && "bg-accent text-accent-foreground",
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -54,8 +54,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-muted/35">
-      <header className="shrink-0 border-b bg-background pt-[env(safe-area-inset-top)]">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background">
+      <header className="shrink-0 border-b bg-card pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
           <Logo />
           <div className="flex items-center gap-1.5">

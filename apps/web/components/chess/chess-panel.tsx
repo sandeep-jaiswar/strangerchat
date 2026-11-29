@@ -368,8 +368,8 @@ export function ChessPanel({
               position: displayFen,
               boardOrientation: game.color,
               squareStyles,
-              darkSquareStyle: { backgroundColor: "#648b87" },
-              lightSquareStyle: { backgroundColor: "#e6eee6" },
+              darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
+              lightSquareStyle: { backgroundColor: "var(--chess-square-light)" },
               animationDurationInMs: 150,
               allowDrawingArrows: false,
               allowDragging: playing && connected,
@@ -896,12 +896,12 @@ function computeMaterialLead(chess: Chess): Record<ChessColor, number> {
 const PIECE_NAMES = { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" };
 
 const LAST_MOVE: CSSProperties = {
-  backgroundColor: "rgba(250, 204, 21, 0.45)",
+  backgroundColor: "var(--chess-square-last)",
 };
 const PREMOVE: CSSProperties = {
   backgroundColor: "rgba(56, 189, 248, 0.5)",
 };
-const SELECTED: CSSProperties = { backgroundColor: "rgba(250, 204, 21, 0.6)" };
+const SELECTED: CSSProperties = { backgroundColor: "var(--chess-square-selected)" };
 const CHECK: CSSProperties = {
   background:
     "radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(239, 68, 68, 0.35) 60%, transparent 75%)",

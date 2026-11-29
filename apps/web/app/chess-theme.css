@@ -1,0 +1,44 @@
+/* Funstranger's chess palette. Board colors stay consistent across themes. */
+html {
+  --chess-square-light: #e1e5c5;
+  --chess-square-dark: #788962;
+  --chess-square-selected: #cee978;
+  --chess-square-last: #b5c978;
+  --background: #f5f6ed;
+  --foreground: #20251b;
+  --card: #fdfdf8;
+  --card-foreground: #20251b;
+  --popover: #fdfdf8;
+  --popover-foreground: #20251b;
+  --primary: #405a24;
+  --primary-foreground: #fbfff1;
+  --secondary: #e7ebdb;
+  --secondary-foreground: #2d3824;
+  --muted: #e7ebdb;
+  --muted-foreground: #58624f;
+  --accent: #e0e9cd;
+  --accent-foreground: #364b22;
+  --border: #d8decc;
+  --input: #c9d0bc;
+  --ring: #627f3e;
+}
+
+html.dark {
+  --background: #131411;
+  --foreground: #f3f1e8;
+  --card: #1d201a;
+  --card-foreground: #f3f1e8;
+  --popover: #1d201a;
+  --popover-foreground: #f3f1e8;
+  --primary: #d1f77d;
+  --primary-foreground: #202913;
+  --secondary: #242820;
+  --secondary-foreground: #f3f1e8;
+  --muted: #242820;
+  --muted-foreground: #a6ad9b;
+  --accent: #2a3421;
+  --accent-foreground: #d1f77d;
+  --border: #32362c;
+  --input: #48503e;
+  --ring: #d1f77d;
+}
