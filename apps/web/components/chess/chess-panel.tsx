@@ -331,12 +331,12 @@ export function ChessPanel({
   const sizing = {
     // Phones keep room for the chat below; desktops fill the column.
     "--board-sm": `max(10rem, calc(${height} - 25rem))`,
-    "--board-lg": `clamp(12rem, calc(${height} - 11rem), 46rem)`,
+    "--board-lg": `clamp(12rem, calc(${height} - var(--board-offset)), 46rem)`,
   } as CSSProperties;
 
   return (
     <div
-      className="mx-auto flex min-h-0 min-w-0 w-full max-w-7xl flex-col gap-2 p-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:items-start lg:gap-4 lg:p-4"
+      className="grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(7rem,1fr)] gap-2 overflow-y-auto p-2 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:grid-rows-1 lg:items-start lg:gap-3 lg:p-3 lg:[--board-offset:14rem] xl:[--board-offset:11rem]"
       style={sizing}
     >
       <section
@@ -519,7 +519,7 @@ function MoveList({ moves, ply }: { moves: string[]; ply: number }) {
 
   if (moves.length === 0) {
     return (
-      <p className="rounded-md bg-muted/45 px-3 py-2 text-xs text-muted-foreground">
+      <p className="h-24 rounded-md bg-muted/45 px-3 py-2 text-xs text-muted-foreground lg:h-32">
         Moves appear when play starts.
       </p>
     );
@@ -528,7 +528,7 @@ function MoveList({ moves, ply }: { moves: string[]; ply: number }) {
   return (
     <ol
       aria-label="Move notation"
-      className="relative max-h-28 overflow-y-auto rounded-md bg-muted/45 p-1 text-sm tabular-nums lg:max-h-36"
+      className="relative h-24 overflow-y-auto rounded-md bg-muted/45 p-1 text-sm tabular-nums lg:h-32"
     >
       {Array.from({ length: Math.ceil(moves.length / 2) }, (_, index) => {
         const white = index * 2;

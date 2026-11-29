@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowRight, Bot, Check, ChessKnight, Copy, Link2 } from "lucide-react";
+import { useState } from "react";
+import { Bot, Check, ChessKnight, Copy, Link2 } from "lucide-react";
 import {
   CHESS_PUZZLES,
   TIME_CONTROLS,
@@ -47,20 +47,7 @@ export function Lobby({
   const tcSpec = getTimeControl(timeControl);
 
   const [puzzleIndex, setPuzzleIndex] = useState(0);
-  const [waitSeconds, setWaitSeconds] = useState(0);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!searching) return;
-    const startedAt = Date.now();
-    const timer = setInterval(() => {
-      setWaitSeconds(Math.floor((Date.now() - startedAt) / 1000));
-    }, 1000);
-    return () => {
-      clearInterval(timer);
-      setWaitSeconds(0);
-    };
-  }, [searching]);
 
   const inviteUrl =
     inviteCode && typeof window !== "undefined"
@@ -83,182 +70,40 @@ export function Lobby({
   const puzzle = CHESS_PUZZLES[puzzleIndex]!;
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto">
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-        {!waiting && (
-          <div className="relative mb-5 flex size-24 items-center justify-center sm:size-28">
-            <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 sm:size-20">
-              <ChessKnight className="size-8" />
-            </span>
-          </div>
-        )}
-
-        {waiting && (
-          <div className="relative mb-4 hidden size-16 items-center justify-center sm:flex">
-            <span className="absolute inset-0 animate-ping rounded-full bg-primary/15" />
-            <span className="relative flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/25">
-              {inviteCode ? (
-                <Link2 className="size-6" />
-              ) : (
-                <ChessKnight className="size-6 animate-pulse" />
-              )}
-            </span>
-          </div>
-        )}
-
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {inviteCode
-            ? "Waiting for your invited friend…"
-            : searching
-              ? `Looking for a ${tcSpec.label} chess partner…`
-              : "Play chess"}
-        </h1>
-        {(waiting || !signedIn || !ready) && (
-          <p
-            className="mt-2 max-w-sm text-sm text-muted-foreground"
-            aria-live="polite"
-          >
-            {inviteCode
-              ? "Share the private link with your friend."
-              : searching
-                ? `Queued for ${tcSpec.label} ${tcSpec.category}.`
-                : !signedIn
-                  ? "Sign in with Google to play online or challenge a friend."
-                  : "Connecting to the server…"}
-          </p>
-        )}
-
-        {inviteCode && (
-          <div className="mt-5 w-full max-w-sm space-y-3 rounded-xl border bg-card p-4 text-left shadow-sm">
-            <p className="text-xs font-medium text-muted-foreground">
-              Private invite link (
-              {inviteMode === "chess"
-                ? `${tcSpec.label} Chess`
-                : "Stranger Chat"}
-              )
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                readOnly
-                value={inviteUrl}
-                aria-label="Invite URL"
-                onFocus={(e) => e.currentTarget.select()}
-                className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2.5 font-mono text-xs outline-none"
-              />
-              <Button size="sm" onClick={() => void copyInviteUrl()}>
-                {copied ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-                {copied ? "Copied" : "Copy"}
-              </Button>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={onCancel}
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/35 [scrollbar-gutter:stable]">
+      <div className="grid min-h-full content-start gap-3 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-4 md:p-4">
+        <section aria-labelledby="play-heading" className="min-w-0 space-y-3">
+          <div className="rounded-xl border bg-card p-4">
+            <h1
+              id="play-heading"
+              className="text-2xl font-semibold tracking-tight"
             >
-              Cancel invite
-            </Button>
-          </div>
-        )}
-
-        {searching && (
-          <div className="mt-5 w-full max-w-sm space-y-4">
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full"
-              onClick={onCancel}
-            >
-              Cancel search
-            </Button>
-            <div className="rounded-xl border bg-card/80 p-3.5 text-left shadow-xs">
-              <PuzzleBoard
-                compact
-                puzzle={puzzle}
-                onSolved={() =>
-                  setTimeout(
-                    () =>
-                      setPuzzleIndex(
-                        (prev) => (prev + 1) % CHESS_PUZZLES.length,
-                      ),
-                    700,
-                  )
-                }
-                footerAction={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 px-2 text-xs"
-                    onClick={() =>
-                      setPuzzleIndex(
-                        (prev) => (prev + 1) % CHESS_PUZZLES.length,
-                      )
-                    }
-                  >
-                    Next
-                    <ArrowRight className="size-3" />
-                  </Button>
-                }
-              />
-            </div>
-
-            {waitSeconds >= 10 && (
-              <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-left">
-                <div className="mb-2 flex items-center justify-between gap-2 text-xs font-medium">
-                  <span className="flex items-center gap-1.5">
-                    <Bot className="size-4 text-primary" />
-                    Quiet queue? Play Stockfish Bot now (Unrated)
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(["casual", "club", "master"] as const).map((level) => (
-                    <Button
-                      key={level}
-                      size="sm"
-                      variant={level === "club" ? "default" : "outline"}
-                      className="text-xs"
-                      onClick={() => {
-                        onCancel();
-                        onStartAi(level, timeControl);
-                      }}
-                    >
-                      ~{BOT_LEVELS[level].rating}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {!waiting && (
-          <div className="mt-5 w-full max-w-sm space-y-3 lg:max-w-3xl">
-            <div className="space-y-2 rounded-xl border bg-card/60 p-3 lg:mx-auto lg:max-w-md">
-              <p className="text-sm font-medium">Time control</p>
+              Play chess
+            </h1>
+            <div className="mt-3 space-y-2">
               <div
                 role="group"
                 aria-label="Time control"
-                className="grid grid-cols-4 gap-1 lg:gap-2"
+                className="grid grid-cols-4 gap-1.5"
               >
                 {TIME_CONTROL_LIST.map((tc) => (
                   <button
                     key={tc.id}
                     type="button"
                     aria-pressed={tc.id === timeControl}
+                    disabled={waiting}
                     onClick={() => onTimeControlChange(tc.id)}
                     className={cn(
-                      "rounded-md border px-2 py-1 text-xs font-medium transition-colors",
+                      "min-w-0 rounded-md border px-1 py-2 text-sm font-medium transition-colors disabled:cursor-default",
                       tc.id === timeControl
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "bg-background text-muted-foreground hover:text-foreground",
+                        : "bg-background text-muted-foreground enabled:hover:bg-accent enabled:hover:text-foreground",
                     )}
                   >
-                    <div>{tc.label}</div>
-                    <div className="text-[10px] opacity-80">{tc.category}</div>
+                    <span className="block tabular-nums">{tc.label}</span>
+                    <span className="block text-xs opacity-85">
+                      {tc.category}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -266,53 +111,124 @@ export function Lobby({
                 Minutes per player + seconds added per move
               </p>
             </div>
-            <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-3 lg:space-y-0">
-              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
-                <Button
-                  size="lg"
-                  className="w-full"
-                  disabled={!ready}
-                  onClick={onStart}
-                >
-                  <ChessKnight />
-                  Play online
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Find a live opponent.
-                </p>
-              </div>
-              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  disabled={!ready}
-                  onClick={onCreateInvite}
-                >
-                  <Link2 />
-                  Challenge a friend
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Share a private game link.
-                </p>
-              </div>
-              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  onClick={() => onStartAi("club", timeControl)}
-                >
-                  <Bot />
-                  Play the computer
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Unrated practice. No sign-in needed.
-                </p>
-              </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Button
+                size="lg"
+                variant={inviteCode ? "outline" : "default"}
+                disabled={inviteCode !== null || (!ready && !searching)}
+                onClick={searching ? onCancel : onStart}
+              >
+                <ChessKnight />
+                {searching ? "Cancel search" : "Play online"}
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                disabled={searching || (!ready && !inviteCode)}
+                onClick={inviteCode ? onCancel : onCreateInvite}
+              >
+                <Link2 />
+                {inviteCode ? "Cancel invite" : "Challenge a friend"}
+              </Button>
+            </div>
+            <div className="mt-3 grid min-h-26 content-start gap-2 rounded-lg border bg-muted/35 px-3 py-2.5">
+              <p
+                className="min-h-10 text-sm text-muted-foreground"
+                role="status"
+              >
+                {inviteCode
+                  ? `Share this private ${inviteMode === "chess" ? `${tcSpec.label} chess` : "chat"} link with your friend.`
+                  : searching
+                    ? `Finding an opponent for ${tcSpec.label} ${tcSpec.category}?`
+                    : !signedIn
+                      ? "Sign in with Google to play online or challenge a friend."
+                      : !ready
+                        ? "Connecting to the server?"
+                        : "Choose online matchmaking or send a private challenge."}
+              </p>
+              {inviteCode && (
+                <div className="flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={inviteUrl}
+                    aria-label="Invite URL"
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2 font-mono text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    className="w-24"
+                    onClick={() => void copyInviteUrl()}
+                  >
+                    {copied ? <Check /> : <Copy />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
-        )}
+          <section
+            aria-labelledby="computer-heading"
+            className="rounded-xl border bg-card p-4"
+          >
+            <h2
+              id="computer-heading"
+              className="flex items-center gap-2 font-semibold"
+            >
+              <Bot className="size-4 text-primary" />
+              Play the computer
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Unrated Stockfish practice. No sign-in needed.
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-1.5">
+              {(["casual", "club", "master"] as const).map((level) => (
+                <Button
+                  key={level}
+                  variant="outline"
+                  disabled={inviteCode !== null}
+                  className="h-auto flex-col gap-0 px-1 py-2 capitalize"
+                  onClick={() => {
+                    if (searching) onCancel();
+                    onStartAi(level, timeControl);
+                  }}
+                >
+                  {level}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ~{BOT_LEVELS[level].rating}
+                  </span>
+                </Button>
+              ))}
+            </div>
+          </section>
+        </section>
+
+        <section
+          aria-labelledby="warmup-heading"
+          className="min-w-0 rounded-xl border bg-card p-4"
+        >
+          <h2 id="warmup-heading" className="mb-3 font-semibold">
+            Warm-up puzzle
+          </h2>
+          <div className="mx-auto w-full max-w-[clamp(12rem,calc(100dvh-15rem),42rem)]">
+            <PuzzleBoard
+              puzzle={puzzle}
+              footerAction={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setPuzzleIndex(
+                      (previous) => (previous + 1) % CHESS_PUZZLES.length,
+                    )
+                  }
+                >
+                  Next
+                </Button>
+              }
+            />
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -90,11 +90,11 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="w-full flex-1 space-y-4 p-3 md:p-4">
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
             <Badge variant="secondary">Live Standings · {board.weekKey}</Badge>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight">
               Funstranger Leaderboard
             </h1>
             <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
@@ -119,7 +119,7 @@ export default async function LeaderboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-3">
+        <section className="grid gap-3 lg:grid-cols-3">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">

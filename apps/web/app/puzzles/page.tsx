@@ -30,8 +30,8 @@ const puzzleBreadcrumbJsonLd = {
 export default function PuzzlesPage() {
   return (
     <div className="flex min-h-full flex-col">
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-8">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
+      <main className="w-full flex-1 space-y-4 p-3 md:p-4">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Free Chess Puzzles &amp; Tactics
         </h1>
 
@@ -44,7 +44,7 @@ export default function PuzzlesPage() {
           </Link>
         </Button>
 
-        <section className="grid gap-4 border-t pt-8 sm:grid-cols-2">
+        <section className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border bg-card p-5">
             <h2 className="font-semibold">Back-Rank &amp; Corner Mates</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
