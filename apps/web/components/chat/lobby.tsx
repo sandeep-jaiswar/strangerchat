@@ -194,7 +194,7 @@ export function Lobby({
                 ? "Sign in with Google to play online or challenge a friend."
                 : ready
                   ? `${online.toLocaleString()} ${online === 1 ? "person is" : "people are"} online right now.`
-                  : "Connecting to the chat server…"}
+                  : "Connecting to the server…"}
         </p>
 
         {inviteCode && (
