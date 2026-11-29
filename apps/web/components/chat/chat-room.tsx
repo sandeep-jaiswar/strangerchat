@@ -9,8 +9,6 @@ import {
   Check,
   ChessKnight,
   Flame,
-  Puzzle,
-  Trophy,
   Users,
   X,
 } from "lucide-react";
@@ -24,6 +22,7 @@ import {
   type ProfileData,
 } from "@/components/friends/friends-drawer";
 import { Logo } from "@/components/logo";
+import { ChessNavigation } from "@/components/site-shell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu, type UserSummary } from "@/components/user-menu";
 import { useAiChessGame } from "@/hooks/use-ai-chess";
@@ -174,7 +173,7 @@ export function ChatRoom({
 
   return (
     <div
-      className="flex h-dvh flex-col overflow-hidden"
+      className="relative flex h-dvh flex-col overflow-hidden"
       style={height ? { height } : undefined}
     >
       <header className="shrink-0 border-b bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
@@ -184,13 +183,13 @@ export function ChatRoom({
             {signedIn && (
               <StatusBadge connection={chat.connection} online={chat.online} />
             )}
-            {profile && (
-              <div className="hidden items-center gap-1 sm:flex">
-                <RankBadge rating={profile.chessRating} />
-                {(profile.dailyStreak ?? 0) > 0 && (
+            {signedIn && (
+              <div className="hidden w-40 items-center justify-end gap-1 md:flex">
+                {profile && <RankBadge rating={profile.chessRating} />}
+                {(profile?.dailyStreak ?? 0) > 0 && (
                   <Badge variant="outline" className="gap-1">
                     <Flame className="size-3 text-amber-500" />
-                    {profile.dailyStreak}d
+                    {profile?.dailyStreak}d
                   </Badge>
                 )}
               </div>
@@ -206,8 +205,8 @@ export function ChatRoom({
                 <Users className="size-4" />
                 <span className="hidden sm:inline">Friends</span>
                 {pendingCount > 0 && (
-                  <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                    {pendingCount}
+                  <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] font-semibold text-primary-foreground">
+                    {pendingCount > 99 ? "99+" : pendingCount}
                   </span>
                 )}
               </Button>
@@ -227,7 +226,7 @@ export function ChatRoom({
       {chat.incomingChallenge && (
         <div
           role="alert"
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-primary/10 px-4 py-2 text-sm"
+          className="absolute inset-x-2 top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] z-30 ml-auto flex max-w-md flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm shadow-lg sm:right-4"
         >
           <span className="flex items-center gap-2 font-medium">
             <ChessKnight className="size-4 text-primary" />
@@ -268,33 +267,11 @@ export function ChatRoom({
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
-        <main className="flex min-w-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
+        <ChessNavigation />
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
           {game ? (
             <div className="flex min-h-0 min-w-0 flex-1 bg-slate-100 dark:bg-[#131c26]">
-              <nav
-                aria-label="Chess"
-                className="hidden w-36 shrink-0 flex-col gap-1 border-r bg-background/65 p-3 xl:flex"
-              >
-                <span
-                  aria-current="page"
-                  className="flex items-center gap-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary"
-                >
-                  <ChessKnight className="size-4" /> Play
-                </span>
-                <Link
-                  href="/puzzles"
-                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
-                >
-                  <Puzzle className="size-4" /> Puzzles
-                </Link>
-                <Link
-                  href="/leaderboard"
-                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent"
-                >
-                  <Trophy className="size-4" /> Leaderboard
-                </Link>
-              </nav>
               <ChessPanel
                 game={game}
                 partnerGone={inChat && chat.phase === "ended"}
@@ -372,7 +349,7 @@ function StatusBadge({
   return (
     <Badge
       variant="secondary"
-      className="gap-1.5 font-normal"
+      className="hidden w-28 justify-center gap-1.5 font-normal tabular-nums sm:inline-flex"
       aria-live="polite"
     >
       <span

@@ -119,7 +119,7 @@ export function PuzzleTrainer() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
         <PuzzleBoard
           puzzle={puzzle}
           onSolved={(solved) => void handleSolved(solved)}
@@ -137,8 +137,8 @@ export function PuzzleTrainer() {
         />
 
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="grid min-h-24 content-start gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="gap-1.5">
                 <Flame className="size-3.5 text-amber-500" />
                 Daily Streak: {stats.dailyStreak}d

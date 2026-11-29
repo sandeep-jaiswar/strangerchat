@@ -7,10 +7,15 @@ import { UserMenu } from "./user-menu";
 
 export function HeaderAuth() {
   const { data: session } = useSession();
-  if (session?.user) return <UserMenu user={session.user} />;
   return (
-    <Button asChild size="sm" variant="ghost">
-      <Link href="/login">Sign in</Link>
-    </Button>
+    <div className="flex w-16 justify-end">
+      {session?.user ? (
+        <UserMenu user={session.user} />
+      ) : (
+        <Button asChild size="sm" variant="ghost">
+          <Link href="/login">Sign in</Link>
+        </Button>
+      )}
+    </div>
   );
 }
