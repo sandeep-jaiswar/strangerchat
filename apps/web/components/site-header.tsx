@@ -6,7 +6,6 @@ import { ThemeToggle } from "./theme-toggle";
 const navLinks = [
   { href: "/play", label: "Play" },
   { href: "/puzzles", label: "Puzzles" },
-  { href: "/leaderboard", label: "Leaderboard" },
 ];
 
 export function SiteHeader() {

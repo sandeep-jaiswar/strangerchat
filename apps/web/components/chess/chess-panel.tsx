@@ -64,13 +64,13 @@ export function ChessPanel({
 }: ChessPanelProps) {
   const [reviewState, setReviewState] = useState<{
     gameId: string;
-    ply: number;
+    ply: number | null;
     analysis: AnalyzedMove[] | null;
     analyzing: boolean;
     error: string | null;
   }>({
     gameId: game.id,
-    ply: game.moves.length,
+    ply: null,
     analysis: null,
     analyzing: false,
     error: null,
@@ -80,9 +80,7 @@ export function ChessPanel({
     game.status === "over" && reviewState.gameId === game.id
       ? reviewState
       : null;
-  const viewPly = activeReview
-    ? Math.max(0, Math.min(game.moves.length, activeReview.ply))
-    : game.moves.length;
+  const viewPly = activeReview?.ply ?? game.moves.length;
   const viewingHistory = game.status === "over" && viewPly < game.moves.length;
 
   const chess = useMemo(() => new Chess(game.fen), [game.fen]);
@@ -400,7 +398,7 @@ export function ChessPanel({
             }}
           />
 
-          {promotion && (
+          {playing && promotion && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
               <div
                 role="dialog"
@@ -449,6 +447,13 @@ export function ChessPanel({
                     : undefined
           }
         />
+        <div role="status">
+          {!playing && (
+            <p className="mt-2 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 text-sm font-semibold">
+              {describeResult(game) || "Game over"}
+            </p>
+          )}
+        </div>
       </section>
       <aside
         aria-label="Game details"
@@ -473,6 +478,7 @@ export function ChessPanel({
           {(!home || game.moves.length > 0) && (
             <Actions
               game={game}
+              home={home}
               partnerGone={partnerGone}
               connected={connected}
               muted={muted}
@@ -673,6 +679,7 @@ function MoveReviewBar({
 
 function Actions({
   game,
+  home,
   partnerGone,
   connected,
   muted,
@@ -681,7 +688,7 @@ function Actions({
   onOffer,
 }: Pick<
   ChessPanelProps,
-  "game" | "partnerGone" | "connected" | "onResign" | "onOffer"
+  "game" | "home" | "partnerGone" | "connected" | "onResign" | "onOffer"
 > & { muted: boolean; onToggleMute: () => void }) {
   // Resigning needs a second press within a few seconds so it can't happen by accident.
   const [confirmingResign, setConfirmingResign] = useState(false);
@@ -694,10 +701,7 @@ function Actions({
   if (game.status === "over") {
     const rematch = game.offers.rematch;
     return (
-      <div className="flex min-h-10 items-center justify-between gap-2">
-        <p className="text-sm font-medium" aria-live="polite">
-          {describeResult(game)}
-        </p>
+      <div className="flex min-h-10 items-center justify-end gap-2">
         <div className="flex items-center gap-1.5">
           <Button
             size="icon-sm"
@@ -711,7 +715,7 @@ function Actions({
               <Volume2 className="size-4" />
             )}
           </Button>
-          {!partnerGone && (
+          {!home && !partnerGone && (
             <Button
               size="sm"
               variant={rematch === "them" ? "default" : "outline"}

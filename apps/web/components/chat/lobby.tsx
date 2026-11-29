@@ -94,11 +94,12 @@ export function Lobby({
           />
         </div>
       </section>
-      <section aria-labelledby="play-heading" className="min-w-0 space-y-3">
+      <section aria-labelledby="online-games" className="min-w-0 space-y-3">
         <div className="rounded-2xl border bg-card p-5">
           <h2
-            id="play-heading"
-            className="text-2xl font-semibold tracking-tight"
+            id="online-games"
+            tabIndex={-1}
+            className="scroll-mt-4 text-2xl font-semibold tracking-tight"
           >
             Online games
           </h2>
@@ -133,6 +134,11 @@ export function Lobby({
               Minutes per player + seconds added per move
             </p>
           </div>
+          {!signedIn && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Google sign-in is required to play online or challenge a friend.
+            </p>
+          )}
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <Button
               size="lg"
@@ -153,38 +159,38 @@ export function Lobby({
               {inviteCode ? "Cancel invite" : "Challenge a friend"}
             </Button>
           </div>
-          <div className="mt-3 grid min-h-26 content-start gap-2 rounded-lg border bg-muted/35 px-3 py-2.5">
-            <p className="min-h-10 text-sm text-muted-foreground" role="status">
-              {inviteCode
-                ? `Share this private ${inviteMode === "chess" ? `${tcSpec.label} chess` : "chat"} link with your friend.`
-                : searching
-                  ? `Finding an opponent for ${tcSpec.label} ${tcSpec.category}?`
-                  : !signedIn
-                    ? "Sign in with Google to play online or challenge a friend."
+          {signedIn && (
+            <div className="mt-3 grid min-h-26 content-start gap-2 rounded-lg border bg-muted/35 px-3 py-2.5">
+              <p className="min-h-10 text-sm text-muted-foreground" role="status">
+                {inviteCode
+                  ? `Share this private ${inviteMode === "chess" ? `${tcSpec.label} chess` : "chat"} link with your friend.`
+                  : searching
+                    ? `Finding an opponent for ${tcSpec.label} ${tcSpec.category}?`
                     : !ready
-                      ? "Connecting to the server?"
-                      : "Choose online matchmaking or send a private challenge."}
-            </p>
-            {inviteCode && (
-              <div className="flex items-center gap-2">
-                <input
-                  readOnly
-                  value={inviteUrl}
-                  aria-label="Invite URL"
-                  onFocus={(event) => event.currentTarget.select()}
-                  className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2 font-mono text-xs"
-                />
-                <Button
-                  size="sm"
-                  className="w-24"
-                  onClick={() => void copyInviteUrl()}
-                >
-                  {copied ? <Check /> : <Copy />}
-                  {copied ? "Copied" : "Copy"}
-                </Button>
-              </div>
-            )}
-          </div>
+                        ? "Connecting to the server?"
+                        : "Choose online matchmaking or send a private challenge."}
+              </p>
+              {inviteCode && (
+                <div className="flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={inviteUrl}
+                    aria-label="Invite URL"
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2 font-mono text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    className="w-24"
+                    onClick={() => void copyInviteUrl()}
+                  >
+                    {copied ? <Check /> : <Copy />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <section
           aria-labelledby="computer-heading"

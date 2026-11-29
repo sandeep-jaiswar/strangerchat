@@ -43,7 +43,7 @@ export function ChatRoom({
   const router = useRouter();
   const signedIn = Boolean(user);
   const chat = useStrangerchat(initialInviteCode, signedIn, initialTimeControl);
-  const signInPath = `/login?callbackUrl=${encodeURIComponent(`/play?time=${chat.timeControl}`)}`;
+  const signInPath = `/login?callbackUrl=${encodeURIComponent(`/play?time=${chat.timeControl}#online-games`)}`;
   const aiChess = useAiChessGame();
   const inChat = chat.phase === "chatting" || chat.phase === "ended";
   const showAi = !inChat && chat.phase !== "searching" && aiChess.ai !== null;

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChessKnight, Puzzle, Trophy } from "lucide-react";
+import { ChessKnight, Puzzle } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderAuth } from "@/components/auth-cta";
 
 const links = [
   { href: "/play", label: "Play", icon: ChessKnight },
   { href: "/puzzles", label: "Puzzles", icon: Puzzle },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {

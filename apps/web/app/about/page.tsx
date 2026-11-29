@@ -29,8 +29,8 @@ export default function AboutPage() {
         game against Stockfish.
       </p>
       <p>
-        Browse <Link href="/puzzles">daily puzzles</Link>, explore the{" "}
-        <Link href="/leaderboard">leaderboard</Link>, and review completed games
+        Browse <Link href="/puzzles">daily puzzles</Link> and
+        review completed games
         from your match history.
       </p>
       <h2>Accounts and friends</h2>
