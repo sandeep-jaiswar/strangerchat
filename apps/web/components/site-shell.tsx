@@ -28,7 +28,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-100 dark:bg-[#131c26]">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-muted/35">
       <header className="z-20 flex h-14 shrink-0 items-center justify-between border-b bg-background px-4 sm:px-6">
         <Logo />
         <ThemeToggle />
