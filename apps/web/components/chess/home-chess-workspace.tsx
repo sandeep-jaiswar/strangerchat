@@ -16,12 +16,6 @@ import { CHESS_PUZZLES, getDailyPuzzleIndex } from "@funstranger/protocol";
 import { PuzzleBoard } from "@/components/chess/puzzle-board";
 import { cn } from "@funstranger/ui/lib/utils";
 
-const navItems = [
-  { href: "/play", label: "Play", icon: ChessKnight },
-  { href: "/puzzles", label: "Puzzles", icon: Puzzle },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-];
-
 export function HomeChessWorkspace() {
   const dailyIndex = getDailyPuzzleIndex();
   const [puzzleIndex, setPuzzleIndex] = useState(dailyIndex);
@@ -33,39 +27,7 @@ export function HomeChessWorkspace() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col xl:flex-row">
-      <aside className="hidden w-48 shrink-0 border-r bg-background/70 p-3 xl:block">
-        <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Chess
-        </p>
-        <nav aria-label="Chess" className="space-y-1">
-          {navItems.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={href === "/play" ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent",
-                href === "/play" && "bg-primary/10 text-primary",
-              )}
-            >
-              <Icon className="size-4" />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-6 rounded-xl border bg-card p-3">
-          <Bot className="size-4 text-primary" />
-          <p className="mt-2 text-sm font-semibold">Practice with Stockfish</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Play a private, unrated game against the computer.
-          </p>
-          <Button asChild size="sm" variant="outline" className="mt-3 w-full">
-            <Link href="/play">Play computer</Link>
-          </Button>
-        </div>
-      </aside>
-
+    <div className="mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col xl:flex-row">
       <section className="flex min-w-0 flex-1 flex-col justify-center px-3 py-5 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-[min(100%,42rem)]">
           <div className="mb-2 flex items-center justify-between gap-3 px-1">

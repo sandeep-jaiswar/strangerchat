@@ -7,8 +7,6 @@ import { getChessGameById } from "@funstranger/db";
 import { getTimeControl, type TimeControlId } from "@funstranger/protocol";
 import { Button } from "@funstranger/ui/components/button";
 import { GameReplay } from "@/components/chess/game-replay";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -47,8 +45,7 @@ export default async function GameReplayPage({
   if (!game) notFound();
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <div className="flex min-h-full flex-col">
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -89,7 +86,6 @@ export default async function GameReplayPage({
           moves={game.moves}
         />
       </main>
-      <SiteFooter />
     </div>
   );
 }

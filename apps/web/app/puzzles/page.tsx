@@ -4,8 +4,6 @@ import { ArrowRight, ChessKnight, ChevronRight } from "lucide-react";
 import { Button } from "@funstranger/ui/components/button";
 import { PuzzleTrainer } from "@/components/chess/puzzle-trainer";
 import { JsonLd } from "@/components/json-ld";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -31,8 +29,7 @@ const puzzleBreadcrumbJsonLd = {
 
 export default function PuzzlesPage() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <div className="flex min-h-full flex-col">
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-8 sm:px-6 sm:py-12">
         <nav
           aria-label="Breadcrumb"
@@ -97,7 +94,6 @@ export default function PuzzlesPage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
       <JsonLd data={puzzleBreadcrumbJsonLd} />
     </div>
   );

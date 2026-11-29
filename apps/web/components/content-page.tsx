@@ -3,8 +3,6 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { Button } from "@funstranger/ui/components/button";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "./json-ld";
-import { SiteFooter } from "./site-footer";
-import { SiteHeader } from "./site-header";
 
 /** Long-form marketing page with visible + structured breadcrumbs and a closing call to action. */
 export function ContentPage({
@@ -34,8 +32,7 @@ export function ContentPage({
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <div className="flex min-h-full flex-col">
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
         <nav
           aria-label="Breadcrumb"
@@ -75,7 +72,6 @@ export function ContentPage({
           </Button>
         </section>
       </main>
-      <SiteFooter />
       <JsonLd data={breadcrumbJsonLd} />
     </div>
   );

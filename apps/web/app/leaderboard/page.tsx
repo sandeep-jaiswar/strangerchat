@@ -24,8 +24,6 @@ import {
 } from "@funstranger/ui/components/card";
 import { RankBadge } from "@/components/chess/rank-badge";
 import { JsonLd } from "@/components/json-ld";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -91,8 +89,7 @@ export default async function LeaderboardPage() {
   ]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <div className="flex min-h-full flex-col">
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
@@ -248,7 +245,6 @@ export default async function LeaderboardPage() {
           </section>
         )}
       </main>
-      <SiteFooter />
       <JsonLd data={breadcrumbJsonLd} />
     </div>
   );
