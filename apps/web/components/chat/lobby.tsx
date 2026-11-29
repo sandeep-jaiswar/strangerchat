@@ -236,13 +236,13 @@ export function Lobby({
         )}
 
         {!waiting && (
-          <div className="mt-5 w-full max-w-sm space-y-3">
-            <div className="space-y-2 rounded-xl border bg-card/60 p-3">
+          <div className="mt-5 w-full max-w-sm space-y-3 lg:max-w-3xl">
+            <div className="space-y-2 rounded-xl border bg-card/60 p-3 lg:mx-auto lg:max-w-md">
               <p className="text-sm font-medium">Time control</p>
               <div
                 role="group"
                 aria-label="Time control"
-                className="grid grid-cols-4 gap-1"
+                className="grid grid-cols-4 gap-1 lg:gap-2"
               >
                 {TIME_CONTROL_LIST.map((tc) => (
                   <button
@@ -266,46 +266,50 @@ export function Lobby({
                 Minutes per player + seconds added per move
               </p>
             </div>
-            <div className="space-y-2">
-              <Button
-                size="lg"
-                className="w-full"
-                disabled={!ready}
-                onClick={onStart}
-              >
-                <ChessKnight />
-                Play online
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Find a live opponent.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={!ready}
-                onClick={onCreateInvite}
-              >
-                <Link2 />
-                Challenge a friend
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Share a private game link.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => onStartAi("club", timeControl)}
-              >
-                <Bot />
-                Play the computer
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Unrated practice. No sign-in needed.
-              </p>
+            <div className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-3 lg:space-y-0">
+              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
+                <Button
+                  size="lg"
+                  className="w-full"
+                  disabled={!ready}
+                  onClick={onStart}
+                >
+                  <ChessKnight />
+                  Play online
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Find a live opponent.
+                </p>
+              </div>
+              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  disabled={!ready}
+                  onClick={onCreateInvite}
+                >
+                  <Link2 />
+                  Challenge a friend
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Share a private game link.
+                </p>
+              </div>
+              <div className="space-y-2 lg:rounded-xl lg:border lg:bg-card lg:p-4">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => onStartAi("club", timeControl)}
+                >
+                  <Bot />
+                  Play the computer
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Unrated practice. No sign-in needed.
+                </p>
+              </div>
             </div>
           </div>
         )}

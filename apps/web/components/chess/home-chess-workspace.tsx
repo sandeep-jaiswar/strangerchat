@@ -2,19 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bot,
-  ChessKnight,
-  ChevronRight,
-  Puzzle,
-  Trophy,
-} from "lucide-react";
+import { ArrowRight, ChessKnight, ChevronRight } from "lucide-react";
 import { Badge } from "@funstranger/ui/components/badge";
 import { Button } from "@funstranger/ui/components/button";
 import { CHESS_PUZZLES, getDailyPuzzleIndex } from "@funstranger/protocol";
 import { PuzzleBoard } from "@/components/chess/puzzle-board";
-import { cn } from "@funstranger/ui/lib/utils";
 
 export function HomeChessWorkspace() {
   const dailyIndex = getDailyPuzzleIndex();
@@ -29,7 +21,7 @@ export function HomeChessWorkspace() {
   return (
     <div className="flex min-h-full w-full flex-1 flex-col xl:flex-row">
       <section className="flex min-w-0 flex-1 flex-col justify-center px-3 py-4 sm:px-5 lg:px-7">
-        <div className="mx-auto w-full max-w-[min(100%,52rem)]">
+        <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-20rem))]">
           <div className="mb-2 flex items-center justify-between gap-3 px-1">
             <div className="flex min-w-0 items-center gap-2">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-primary shadow-sm">
@@ -47,7 +39,7 @@ export function HomeChessWorkspace() {
             </Badge>
           </div>
 
-          <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-20rem))] rounded-xl border bg-card p-2 shadow-sm sm:p-3">
+          <div className="rounded-xl border bg-card p-2 shadow-sm sm:p-3">
             <PuzzleBoard puzzle={puzzle} onSolved={() => setSolved(true)} />
           </div>
 
@@ -80,11 +72,11 @@ export function HomeChessWorkspace() {
             Find an opponent, challenge a friend, or practice against Stockfish.
           </p>
         </div>
-        <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="p-4">
           <section aria-labelledby="puzzle-moves-heading">
             <div className="mb-2 flex items-center justify-between">
               <h2 id="puzzle-moves-heading" className="text-sm font-semibold">
-                Puzzle moves
+                Puzzle objective
               </h2>
               <span className="text-xs tabular-nums text-muted-foreground">
                 #{puzzleIndex + 1}
@@ -105,21 +97,6 @@ export function HomeChessWorkspace() {
                 </p>
               )}
             </div>
-          </section>
-
-          <section className="mt-auto rounded-xl border bg-card p-4">
-            <h2 className="text-sm font-semibold">Ready for a game?</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Choose Bullet, Blitz, or Rapid and meet a live opponent.
-            </p>
-            <Button asChild className="mt-3 w-full">
-              <Link href="/play">
-                Play online <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="mt-2 w-full">
-              <Link href="/play?mode=challenge">Challenge a friend</Link>
-            </Button>
           </section>
         </div>
       </aside>
