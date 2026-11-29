@@ -192,7 +192,7 @@ async function main() {
     await inputB.fill("what the fuck is going on");
     await inputB.press("Enter");
     await pageA.getByText(/what the .+ is going on/).waitFor({ timeout: 5000 });
-    const bodyTextA = await pageA.locator("ol").textContent();
+    const bodyTextA = await pageA.getByRole("list", { name: "Game chat messages" }).textContent();
     assert.ok(!bodyTextA?.includes("fuck"), "Profanity must be censored by obscenity");
 
     console.log("4. Playing Fool's Mate to checkmate...");
@@ -213,6 +213,11 @@ async function main() {
 
     await blackPage.getByText("Your move").waitFor({ timeout: 5000 });
     await clickMove(blackPage, "d8", "h4");
+    await pageA.getByRole("list", { name: "Move notation" }).getByText("Qh4#").waitFor();
+    const mobileMoves = pageB.getByText(/^Moves \d+$/);
+    await mobileMoves.click();
+    await pageB.getByRole("list", { name: "Move notation" }).getByText("Qh4#").waitFor();
+    await mobileMoves.click();
 
     await Promise.all([
       blackPage.getByText("You won by checkmate").first().waitFor({ timeout: 10000 }),

@@ -518,6 +518,7 @@ const MessageList = memo(function MessageList({
     >
       <ol
         className="ph-no-capture mx-auto flex max-w-3xl flex-col gap-1.5 px-3 py-4 sm:px-4"
+        aria-label="Game chat messages"
         aria-live="polite"
       >
         {messages.map((message, index) => {
