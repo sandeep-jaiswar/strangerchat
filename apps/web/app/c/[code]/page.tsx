@@ -39,7 +39,7 @@ export default async function InvitePage({
   if (session?.user) redirect(target);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10">
+    <main className="flex min-h-full flex-col items-center justify-center gap-8 px-4 py-10">
       <Logo />
       <Card className="w-full max-w-sm text-center">
         <CardHeader>
