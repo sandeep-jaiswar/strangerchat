@@ -49,23 +49,6 @@ interface ChessPanelProps {
 }
 
 const PROMOTIONS = ["q", "r", "b", "n"] as const;
-const clubPieces = Object.fromEntries(
-  ["w", "b"].flatMap((color) =>
-    Object.entries({ P: "♟", R: "♜", N: "♞", B: "♝", Q: "♛", K: "♚" }).map(
-      ([piece, glyph]) => [
-        color + piece,
-        () => (
-          <span
-            aria-hidden="true"
-            className={cn("club-piece", color === "w" && "club-piece-white")}
-          >
-            {glyph}
-          </span>
-        ),
-      ],
-    ),
-  ),
-);
 
 export function ChessPanel({
   game,
@@ -372,7 +355,6 @@ export function ChessPanel({
               id: `game-${game.id}`,
               position: displayFen,
               boardOrientation: game.color,
-              pieces: clubPieces,
               squareStyles,
               darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
               lightSquareStyle: {

@@ -140,21 +140,6 @@ html.dark {
 
 .club-game { min-width: 0; }
 .club-board { border-radius: 6px; }
-.club-board [data-square] { container-type: inline-size; }
-.club-piece {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  font: 78cqw/1 "Segoe UI Symbol", "DejaVu Sans", serif;
-  color: #202520;
-  text-shadow: 0 1px 2px #0005;
-}
-
-.club-piece-white {
-  color: #fff9e9;
-  -webkit-text-stroke: 1px #444739;
-}
 
 .club-player {
   display: flex;
