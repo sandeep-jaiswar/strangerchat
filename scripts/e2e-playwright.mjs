@@ -54,6 +54,7 @@ async function createAuthedContext(browser, user, viewport = { width: 1280, heig
     secret: NEXTAUTH_SECRET,
   });
   const context = await browser.newContext({ viewport });
+  await context.addInitScript(() => localStorage.setItem("sc_ad_consent_v1", "denied"));
   context.setDefaultTimeout(60000);
   context.setDefaultNavigationTimeout(60000);
   const url = new URL(BASE_URL);
