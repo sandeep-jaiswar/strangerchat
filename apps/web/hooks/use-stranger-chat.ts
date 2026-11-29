@@ -692,22 +692,19 @@ export function useStrangerchat(initialInviteCode?: string | null) {
       const socket = new WebSocket(socketUrl(sid));
       socketRef.current = socket;
 
-      socket.onopen = () => {
-        attempt = 0;
-        dispatch({ type: "connection", status: "open" });
-        if (pendingInviteRef.current) {
-          const code = pendingInviteRef.current;
-          pendingInviteRef.current = null;
-          socket.send(
-            JSON.stringify({ type: "join_invite", code } satisfies ClientEvent),
-          );
-          if (location.search.includes("invite=")) {
-            window.history.replaceState({}, "", "/chat");
-          }
-        }
-      };
       socket.onmessage = (message) => {
         const event = JSON.parse(String(message.data)) as ServerEvent;
+        if (event.type === "state") {
+          attempt = 0;
+          dispatch({ type: "connection", status: "open" });
+          const code = pendingInviteRef.current;
+          if (code) {
+            pendingInviteRef.current = null;
+            socket.send(
+              JSON.stringify({ type: "join_invite", code } satisfies ClientEvent),
+            );
+          }
+        }
         if (event.type === "error") {
           toast.error(event.message);
         } else if (event.type === "friend_challenge_sent") {
@@ -772,6 +769,13 @@ export function useStrangerchat(initialInviteCode?: string | null) {
           );
         } else if (event.type === "safety_ack") {
           toast.success(event.message);
+        }
+        if (event.type === "matched" || event.type === "invite_failed") {
+          const url = new URL(location.href);
+          if (url.searchParams.has("invite")) {
+            url.searchParams.delete("invite");
+            window.history.replaceState(window.history.state, "", url);
+          }
         }
         dispatch({ type: "server", event });
       };

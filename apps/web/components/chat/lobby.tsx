@@ -44,6 +44,7 @@ const SUGGESTED_TAGS = [
 const TIME_CONTROL_LIST = Object.values(TIME_CONTROLS);
 
 interface LobbyProps {
+  chessFirst?: boolean;
   searching: boolean;
   /** What we're searching for (or last searched for). */
   mode: ChatMode;
@@ -63,6 +64,7 @@ interface LobbyProps {
 }
 
 export function Lobby({
+  chessFirst = false,
   searching,
   mode,
   timeControl,
@@ -141,7 +143,11 @@ export function Lobby({
         {!waiting && (
           <div className="relative mb-5 flex size-24 items-center justify-center sm:size-28">
             <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 sm:size-20">
-              <Users className="size-8" />
+              {chessFirst ? (
+                <ChessKnight className="size-8" />
+              ) : (
+                <Users className="size-8" />
+              )}
             </span>
           </div>
         )}
@@ -168,9 +174,14 @@ export function Lobby({
               ? chess
                 ? `Looking for a ${tcSpec.label} chess partner…`
                 : "Looking for a stranger…"
-              : "Ready to meet someone new?"}
+              : chessFirst
+                ? "Play chess"
+                : "Ready to meet someone new?"}
         </h1>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground" aria-live="polite">
+        <p
+          className="mt-2 max-w-sm text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {inviteCode
             ? `Share the ${inviteMode === "chess" ? `${tcSpec.label} chess` : "chat"} link below — they'll join your room as soon as they open it.`
             : searching
@@ -187,7 +198,11 @@ export function Lobby({
         {inviteCode && (
           <div className="mt-5 w-full max-w-sm space-y-3 rounded-xl border bg-card p-4 text-left shadow-sm">
             <p className="text-xs font-medium text-muted-foreground">
-              Private invite link ({inviteMode === "chess" ? `${tcSpec.label} Chess` : "Stranger Chat"})
+              Private invite link (
+              {inviteMode === "chess"
+                ? `${tcSpec.label} Chess`
+                : "Stranger Chat"}
+              )
             </p>
             <div className="flex items-center gap-2">
               <input
@@ -195,10 +210,14 @@ export function Lobby({
                 value={inviteUrl}
                 aria-label="Invite URL"
                 onFocus={(e) => e.currentTarget.select()}
-                className="h-9 flex-1 rounded-md border bg-background px-2.5 font-mono text-xs outline-none"
+                className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2.5 font-mono text-xs outline-none"
               />
               <Button size="sm" onClick={() => void copyInviteUrl()}>
-                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
@@ -221,7 +240,10 @@ export function Lobby({
                 puzzle={puzzle}
                 onSolved={() =>
                   setTimeout(
-                    () => setPuzzleIndex((prev) => (prev + 1) % CHESS_PUZZLES.length),
+                    () =>
+                      setPuzzleIndex(
+                        (prev) => (prev + 1) % CHESS_PUZZLES.length,
+                      ),
                     700,
                   )
                 }
@@ -231,7 +253,9 @@ export function Lobby({
                     variant="ghost"
                     className="h-7 px-2 text-xs"
                     onClick={() =>
-                      setPuzzleIndex((prev) => (prev + 1) % CHESS_PUZZLES.length)
+                      setPuzzleIndex(
+                        (prev) => (prev + 1) % CHESS_PUZZLES.length,
+                      )
                     }
                   >
                     Next
@@ -276,111 +300,123 @@ export function Lobby({
             >
               Cancel search
             </Button>
-            <AdSlot slot={AD_SLOTS.banner} format="auto" />
+            {!chessFirst && <AdSlot slot={AD_SLOTS.banner} format="auto" />}
           </div>
         )}
 
         {!waiting && (
           <>
-            <div className="mt-5 w-full max-w-sm rounded-xl border bg-card/60 p-3 text-left">
-              <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-                <span className="flex items-center gap-1 font-medium">
-                  <Hash className="size-3.5" />
-                  Interests (optional, up to {MAX_TAGS})
-                </span>
-                {tags.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onTagsChange([])}
-                    className="hover:text-foreground"
+            {!chessFirst && (
+              <div className="mt-5 w-full max-w-sm rounded-xl border bg-card/60 p-3 text-left">
+                <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 font-medium">
+                    <Hash className="size-3.5" />
+                    Interests (optional, up to {MAX_TAGS})
+                  </span>
+                  {tags.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onTagsChange([])}
+                      className="hover:text-foreground"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTED_TAGS.map((tag) => {
+                    const active = tags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs transition-colors",
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "bg-background text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        #{tag}
+                      </button>
+                    );
+                  })}
+                  {tags
+                    .filter((t) => !SUGGESTED_TAGS.includes(t))
+                    .map((tag) => (
+                      <Badge
+                        key={tag}
+                        variant="default"
+                        className="cursor-pointer gap-1"
+                        onClick={() => toggleTag(tag)}
+                      >
+                        #{tag}
+                        <X className="size-3" />
+                      </Badge>
+                    ))}
+                </div>
+                {tags.length < MAX_TAGS && (
+                  <form
+                    className="mt-2 flex gap-1.5"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      toggleTag(customTag);
+                      setCustomTag("");
+                    }}
                   >
-                    Clear
-                  </button>
+                    <input
+                      value={customTag}
+                      maxLength={MAX_TAG_LENGTH}
+                      placeholder="Add custom interest (e.g. anime)…"
+                      className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs outline-none focus:ring-1 focus:ring-ring"
+                      onChange={(e) => setCustomTag(e.target.value)}
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="secondary"
+                      disabled={!customTag.trim()}
+                    >
+                      Add
+                    </Button>
+                  </form>
                 )}
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {SUGGESTED_TAGS.map((tag) => {
-                  const active = tags.includes(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleTag(tag)}
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 text-xs transition-colors",
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "bg-background text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      #{tag}
-                    </button>
-                  );
-                })}
-                {tags
-                  .filter((t) => !SUGGESTED_TAGS.includes(t))
-                  .map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="default"
-                      className="cursor-pointer gap-1"
-                      onClick={() => toggleTag(tag)}
-                    >
-                      #{tag}
-                      <X className="size-3" />
-                    </Badge>
-                  ))}
-              </div>
-              {tags.length < MAX_TAGS && (
-                <form
-                  className="mt-2 flex gap-1.5"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    toggleTag(customTag);
-                    setCustomTag("");
-                  }}
-                >
-                  <input
-                    value={customTag}
-                    maxLength={MAX_TAG_LENGTH}
-                    placeholder="Add custom interest (e.g. anime)…"
-                    className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs outline-none focus:ring-1 focus:ring-ring"
-                    onChange={(e) => setCustomTag(e.target.value)}
-                  />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant="secondary"
-                    disabled={!customTag.trim()}
-                  >
-                    Add
-                  </Button>
-                </form>
-              )}
-            </div>
+            )}
 
             <div className="mt-5 w-full max-w-sm space-y-3">
               <div className="flex flex-col gap-2">
-                <Button
-                  size="lg"
-                  className="w-full"
-                  disabled={!ready}
-                  onClick={() => onStart("chat")}
-                >
-                  {ready ? (
-                    <MessageCircle />
-                  ) : (
-                    <Loader2 className="animate-spin" />
-                  )}
-                  Start chatting
-                </Button>
+                {!chessFirst && (
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    disabled={!ready}
+                    onClick={() => onStart("chat")}
+                  >
+                    {ready ? (
+                      <MessageCircle />
+                    ) : (
+                      <Loader2 className="animate-spin" />
+                    )}
+                    Start chatting
+                  </Button>
+                )}
 
                 <div className="rounded-xl border bg-card/60 p-2.5 space-y-2">
-                  <div className="grid grid-cols-4 gap-1">
+                  {chessFirst && (
+                    <p className="text-sm font-medium">Time control</p>
+                  )}
+                  <div
+                    role="group"
+                    aria-label="Time control"
+                    className="grid grid-cols-4 gap-1"
+                  >
                     {TIME_CONTROL_LIST.map((tc) => (
                       <button
                         key={tc.id}
                         type="button"
+                        aria-pressed={tc.id === timeControl}
                         onClick={() => onTimeControlChange(tc.id)}
                         className={cn(
                           "rounded-md border px-2 py-1 text-xs font-medium transition-colors",
@@ -390,24 +426,33 @@ export function Lobby({
                         )}
                       >
                         <div>{tc.label}</div>
-                        <div className="text-[10px] opacity-80">{tc.category}</div>
+                        <div className="text-[10px] opacity-80">
+                          {tc.category}
+                        </div>
                       </button>
                     ))}
                   </div>
                   <Button
                     size="lg"
-                    variant="outline"
+                    variant={chessFirst ? "default" : "outline"}
                     className="w-full"
                     disabled={!ready}
                     onClick={() => onStart("chess", timeControl)}
                   >
                     <ChessKnight />
-                    Play {tcSpec.label} chess with a stranger
+                    {chessFirst
+                      ? "Play online"
+                      : `Play ${tcSpec.label} chess with a stranger`}
                   </Button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div
+                className={cn(
+                  "grid gap-2",
+                  chessFirst ? "sm:grid-cols-2" : "grid-cols-2",
+                )}
+              >
                 <Button
                   size="sm"
                   variant="ghost"
@@ -416,7 +461,9 @@ export function Lobby({
                   onClick={() => onCreateInvite("chess", timeControl)}
                 >
                   <Link2 className="size-3.5" />
-                  Invite link ({tcSpec.label})
+                  {chessFirst
+                    ? "Challenge a friend"
+                    : `Invite link (${tcSpec.label})`}
                 </Button>
                 <Button
                   size="sm"
@@ -425,16 +472,21 @@ export function Lobby({
                   onClick={() => onStartAi("club", timeControl)}
                 >
                   <Bot className="size-3.5" />
-                  Practice vs Bot
+                  {chessFirst ? "Play the computer" : "Practice vs Bot"}
                 </Button>
               </div>
+              {chessFirst && (
+                <p className="text-xs text-muted-foreground">
+                  Computer games are unrated.
+                </p>
+              )}
             </div>
           </>
         )}
       </div>
 
       {/* The desktop sidebar carries its own ad; keep mobile idle ads away from the chat itself. */}
-      {!waiting && (
+      {!chessFirst && !waiting && (
         <div className="shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
           <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
         </div>

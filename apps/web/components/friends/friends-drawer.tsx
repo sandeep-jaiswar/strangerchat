@@ -601,6 +601,7 @@ export function FriendsDrawer({
                         <Button
                           size="sm"
                           variant="secondary"
+                          aria-label={`Message ${friend.handle}`}
                           onClick={() => setActiveFriend(friend)}
                         >
                           <MessageSquare className="size-3.5" />

@@ -40,9 +40,11 @@ import { OnboardingBanner } from "./onboarding-banner";
 export function ChatRoom({
   user,
   initialInviteCode,
+  chessFirst = false,
 }: {
   user: UserSummary;
   initialInviteCode?: string | null;
+  chessFirst?: boolean;
 }) {
   const chat = useStrangerchat(initialInviteCode);
   const aiChess = useAiChessGame();
@@ -65,7 +67,9 @@ export function ChatRoom({
         ]);
         if (!active) return;
         if (profRes.ok) {
-          const data = (await profRes.json()) as { profile: ProfileData | null };
+          const data = (await profRes.json()) as {
+            profile: ProfileData | null;
+          };
           if (data.profile) setProfile(data.profile);
         }
         if (friendsRes.ok) {
@@ -108,6 +112,7 @@ export function ChatRoom({
             <Button
               size="sm"
               variant="outline"
+              aria-label="Friends"
               className="relative gap-1.5"
               onClick={() => setFriendsOpen(true)}
             >
@@ -223,11 +228,15 @@ export function ChatRoom({
                 friendPartner={chat.friendPartner}
                 sharedTags={chat.sharedTags}
                 nextLabel={
-                  chat.mode === "chess" ? "Find a new opponent" : undefined
+                  chessFirst || chat.mode === "chess"
+                    ? "Find a new opponent"
+                    : undefined
                 }
                 onSend={chat.sendMessage}
                 onTyping={chat.notifyTyping}
-                onNext={() => chat.findStranger()}
+                onNext={() =>
+                  chat.findStranger(chessFirst ? "chess" : undefined)
+                }
                 onLeave={chat.leave}
                 onInviteChess={chat.inviteToChess}
                 onRespondChessInvite={chat.respondChessInvite}
@@ -295,6 +304,7 @@ export function ChatRoom({
             </div>
           ) : (
             <Lobby
+              chessFirst={chessFirst}
               searching={chat.phase === "searching"}
               mode={chat.mode}
               timeControl={chat.timeControl}
@@ -330,32 +340,36 @@ export function ChatRoom({
         </main>
 
         {/* With a board on screen there's only room for the sidebar on wide screens. */}
-        <aside
-          className={cn(
-            "hidden w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l p-4",
-            game ? "2xl:flex" : "lg:flex",
-          )}
-        >
-          <div className="rounded-xl border bg-card p-4 text-sm">
-            <p className="mb-2 flex items-center gap-2 font-medium">
-              <ShieldAlert className="size-4 text-primary" />
-              Stay safe
-            </p>
-            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>Don&apos;t share your phone number, address or socials.</li>
-              <li>Use Add Friend to keep talking safely with handles only.</li>
-              <li>
-                Press <kbd className="rounded border px-1 text-xs">Esc</kbd> to
-                skip to the next stranger.
-              </li>
-            </ul>
-          </div>
-          <AdSlot
-            slot={AD_SLOTS.sidebar}
-            format="vertical"
-            className="min-h-[600px]"
-          />
-        </aside>
+        {!chessFirst && (
+          <aside
+            className={cn(
+              "hidden w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l p-4",
+              game ? "2xl:flex" : "lg:flex",
+            )}
+          >
+            <div className="rounded-xl border bg-card p-4 text-sm">
+              <p className="mb-2 flex items-center gap-2 font-medium">
+                <ShieldAlert className="size-4 text-primary" />
+                Stay safe
+              </p>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                <li>Don&apos;t share your phone number, address or socials.</li>
+                <li>
+                  Use Add Friend to keep talking safely with handles only.
+                </li>
+                <li>
+                  Press <kbd className="rounded border px-1 text-xs">Esc</kbd>{" "}
+                  to skip to the next stranger.
+                </li>
+              </ul>
+            </div>
+            <AdSlot
+              slot={AD_SLOTS.sidebar}
+              format="vertical"
+              className="min-h-[600px]"
+            />
+          </aside>
+        )}
       </div>
 
       <FriendsDrawer
