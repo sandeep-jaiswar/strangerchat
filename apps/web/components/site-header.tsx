@@ -4,11 +4,9 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
 const navLinks = [
-  { href: "/play-chess-with-strangers", label: "Play Chess" },
+  { href: "/play", label: "Play" },
   { href: "/puzzles", label: "Puzzles" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/make-friends-online", label: "Make Friends" },
-  { href: "/safety", label: "Safety" },
 ];
 
 export function SiteHeader() {
@@ -37,6 +35,16 @@ export function SiteHeader() {
           <HeaderAuth />
         </div>
       </div>
+      <nav
+        aria-label="Primary"
+        className="flex justify-center gap-6 border-t px-4 py-2 text-sm text-muted-foreground md:hidden"
+      >
+        {navLinks.map(({ href, label }) => (
+          <Link key={href} href={href} className="hover:text-foreground">
+            {label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -1,11 +1,9 @@
 import Link from "next/link";
 
 const links = [
-  { href: "/play-chess-with-strangers", label: "Play chess" },
-  { href: "/puzzles", label: "Chess puzzles" },
+  { href: "/play", label: "Play" },
+  { href: "/puzzles", label: "Puzzles" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/make-friends-online", label: "Make friends" },
-  { href: "/omegle-alternative", label: "Omegle alternative" },
   { href: "/safety", label: "Safety tips" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },

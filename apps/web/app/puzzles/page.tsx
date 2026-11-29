@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChessKnight, ChevronRight } from "lucide-react";
 import { Button } from "@funstranger/ui/components/button";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { PuzzleTrainer } from "@/components/chess/puzzle-trainer";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { AD_SLOTS } from "@/lib/ads";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   path: "/puzzles",
   title: "Free Chess Puzzles & Tactics Trainer",
   description:
-    "Sharpen your tactics with free interactive chess puzzles, build your daily streak, and match with a stranger to play Bullet, Blitz, or Rapid chess on Funstranger.",
+    "Sharpen your tactics with free interactive chess puzzles, build your daily streak, and play live Bullet, Blitz, or Rapid chess on Funstranger.",
 });
 
 const puzzleBreadcrumbJsonLd = {
@@ -57,21 +55,19 @@ export default function PuzzlesPage() {
               Free Chess Puzzles &amp; Tactics
             </h1>
             <p className="mt-2 max-w-xl text-muted-foreground">
-              Solve quick mate-in-one and tactical puzzles right in your browser,
-              then jump into a live match and chat with a stranger.
+              Solve quick mate-in-one and tactical puzzles right in your
+              browser, then jump into a live match.
             </p>
           </div>
           <Button asChild size="lg">
-            <Link href="/chat">
-              Play a stranger
+            <Link href="/play">
+              Play chess
               <ArrowRight />
             </Link>
           </Button>
         </div>
 
         <PuzzleTrainer />
-
-        <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
 
         <section className="grid gap-4 border-t pt-8 sm:grid-cols-2">
           <div className="rounded-xl border bg-card p-5">
@@ -83,16 +79,18 @@ export default function PuzzlesPage() {
             </p>
           </div>
           <div className="rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">Smothered Mates &amp; Knight Forks</h2>
+            <h2 className="font-semibold">
+              Smothered Mates &amp; Knight Forks
+            </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               Knights shine in cramped positions. Always look for checks that
               attack two high-value pieces at once or trap an unguarded king in
               the corner. Ready for a real opponent?{" "}
               <Link
-                href="/play-chess-with-strangers"
+                href="/play"
                 className="text-foreground underline underline-offset-2"
               >
-                Play chess with a stranger
+                Play chess online
               </Link>
               .
             </p>

@@ -8,32 +8,25 @@ export const SITE_URL = (
 export const SITE_NAME = "Funstranger";
 
 // Kept within common SERP display limits (~60 chars title, ~160 chars description).
-export const SITE_TITLE =
-  "Funstranger - Free Anonymous Chat with Strangers & Chess";
+export const SITE_TITLE = "Funstranger - Live Chess, Puzzles and Stockfish";
 
 export const SITE_DESCRIPTION =
-  "Chat with strangers anonymously for free on Funstranger. Play 1-on-1 chess (Bullet, Blitz, Rapid), solve daily puzzles, and make friends safely.";
+  "Play live Bullet, Blitz, and Rapid chess, challenge friends, practice with Stockfish, and solve free daily puzzles on Funstranger.";
 
 export const SITE_KEYWORDS = [
-  "funstranger",
-  "funstranger.in",
-  "stranger chat",
-  "chat with strangers",
-  "talk to strangers",
-  "play chess with strangers",
-  "make friends online",
-  "random chat",
-  "anonymous chat",
-  "Omegle alternative",
-  "chess chat",
-  "meet new people online",
+  "Funstranger",
+  "online chess",
+  "live chess",
+  "chess puzzles",
+  "chess leaderboard",
+  "Stockfish practice",
 ];
 
 const OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Funstranger - free anonymous chat with strangers and live chess",
+  alt: "Funstranger - live chess, daily puzzles, and Stockfish",
 };
 
 /**

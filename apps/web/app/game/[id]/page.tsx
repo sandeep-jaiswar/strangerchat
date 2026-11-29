@@ -6,11 +6,9 @@ import { ArrowRight, ChessKnight, Trophy } from "lucide-react";
 import { getChessGameById } from "@funstranger/db";
 import { getTimeControl, type TimeControlId } from "@funstranger/protocol";
 import { Button } from "@funstranger/ui/components/button";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { GameReplay } from "@/components/chess/game-replay";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { AD_SLOTS } from "@/lib/ads";
 import { pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +26,7 @@ export async function generateMetadata({
     return pageMetadata({
       path: `/game/${id}`,
       title: "Chess Replay Not Found",
-      description: "Play anonymous live chess and chat with strangers on Funstranger.",
+      description: "Play live chess and explore game replays on Funstranger.",
     });
   }
   const tc = getTimeControl(game.timeControl as TimeControlId).label;
@@ -64,7 +62,7 @@ export default async function GameReplayPage({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild>
-              <Link href="/chat">
+              <Link href="/play">
                 <ChessKnight />
                 Play Chess
                 <ArrowRight />
@@ -90,8 +88,6 @@ export default async function GameReplayPage({
           timeControl={game.timeControl}
           moves={game.moves}
         />
-
-        <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
       </main>
       <SiteFooter />
     </div>

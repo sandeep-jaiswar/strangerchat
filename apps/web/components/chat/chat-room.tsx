@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Bot,
@@ -11,10 +13,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { getTimeControl } from "@funstranger/protocol";
+import { getTimeControl, type TimeControlId } from "@funstranger/protocol";
 import { Badge } from "@funstranger/ui/components/badge";
 import { Button } from "@funstranger/ui/components/button";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { ChessPanel } from "@/components/chess/chess-panel";
 import { RankBadge } from "@/components/chess/rank-badge";
 import {
@@ -30,7 +31,6 @@ import {
   useStrangerchat,
 } from "@/hooks/use-stranger-chat";
 import { useViewportHeight } from "@/hooks/use-viewport-height";
-import { AD_SLOTS } from "@/lib/ads";
 import { BOT_LEVELS } from "@/lib/stockfish";
 import { cn } from "@funstranger/ui/lib/utils";
 import { Conversation } from "./conversation";
@@ -41,12 +41,17 @@ export function ChatRoom({
   user,
   initialInviteCode,
   chessFirst = false,
+  initialTimeControl,
 }: {
-  user: UserSummary;
+  user?: UserSummary;
+  initialTimeControl?: TimeControlId;
   initialInviteCode?: string | null;
   chessFirst?: boolean;
 }) {
-  const chat = useStrangerchat(initialInviteCode);
+  const router = useRouter();
+  const signedIn = Boolean(user);
+  const chat = useStrangerchat(initialInviteCode, signedIn, initialTimeControl);
+  const signInPath = `/login?callbackUrl=${encodeURIComponent(`/play?time=${chat.timeControl}`)}`;
   const aiChess = useAiChessGame();
   const height = useViewportHeight();
   const inChat = chat.phase === "chatting" || chat.phase === "ended";
@@ -58,6 +63,7 @@ export function ChatRoom({
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
+    if (!signedIn) return;
     let active = true;
     const loadProfileAndRequests = async () => {
       try {
@@ -86,7 +92,7 @@ export function ChatRoom({
       active = false;
       clearInterval(timer);
     };
-  }, [chat.friendStatus, chat.game?.status, friendsOpen]);
+  }, [chat.friendStatus, chat.game?.status, friendsOpen, signedIn]);
 
   return (
     <div
@@ -97,7 +103,9 @@ export function ChatRoom({
         <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
           <Logo />
           <div className="flex items-center gap-1.5">
-            <StatusBadge connection={chat.connection} online={chat.online} />
+            {signedIn && (
+              <StatusBadge connection={chat.connection} online={chat.online} />
+            )}
             {profile && (
               <div className="hidden items-center gap-1 sm:flex">
                 <RankBadge rating={profile.chessRating} />
@@ -109,23 +117,31 @@ export function ChatRoom({
                 )}
               </div>
             )}
-            <Button
-              size="sm"
-              variant="outline"
-              aria-label="Friends"
-              className="relative gap-1.5"
-              onClick={() => setFriendsOpen(true)}
-            >
-              <Users className="size-4" />
-              <span className="hidden sm:inline">Friends</span>
-              {pendingCount > 0 && (
-                <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                  {pendingCount}
-                </span>
-              )}
-            </Button>
+            {signedIn && (
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label="Friends"
+                className="relative gap-1.5"
+                onClick={() => setFriendsOpen(true)}
+              >
+                <Users className="size-4" />
+                <span className="hidden sm:inline">Friends</span>
+                {pendingCount > 0 && (
+                  <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                    {pendingCount}
+                  </span>
+                )}
+              </Button>
+            )}
             <ThemeToggle />
-            <UserMenu user={user} />
+            {user ? (
+              <UserMenu user={user} />
+            ) : (
+              <Button asChild size="sm" variant="ghost">
+                <Link href={signInPath}>Sign in</Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -283,8 +299,9 @@ export function ChatRoom({
                 <Button
                   size="lg"
                   className="w-full"
-                  disabled={chat.connection !== "open"}
+                  disabled={signedIn && chat.connection !== "open"}
                   onClick={() => {
+                    if (!signedIn) return router.push(signInPath);
                     aiChess.stopAiGame();
                     chat.findStranger("chess", chat.tags, chat.timeControl);
                   }}
@@ -305,29 +322,34 @@ export function ChatRoom({
           ) : (
             <Lobby
               chessFirst={chessFirst}
+              signedIn={signedIn}
               searching={chat.phase === "searching"}
               mode={chat.mode}
               timeControl={chat.timeControl}
               tags={chat.tags}
-              ready={chat.connection === "open"}
+              ready={!signedIn || chat.connection === "open"}
               online={chat.online}
               inviteCode={chat.inviteCode}
               inviteMode={chat.inviteMode}
               banner={
-                <OnboardingBanner
-                  profile={profile}
-                  tags={chat.tags}
-                  onTagsChange={chat.setTags}
-                  onProfileUpdated={setProfile}
-                />
+                !chessFirst && (
+                  <OnboardingBanner
+                    profile={profile}
+                    tags={chat.tags}
+                    onTagsChange={chat.setTags}
+                    onProfileUpdated={setProfile}
+                  />
+                )
               }
               onTagsChange={chat.setTags}
               onTimeControlChange={chat.setTimeControl}
               onStart={(mode, tc) => {
+                if (!signedIn) return router.push(signInPath);
                 aiChess.stopAiGame();
                 chat.findStranger(mode, chat.tags, tc ?? chat.timeControl);
               }}
               onCreateInvite={(mode, tc) => {
+                if (!signedIn) return router.push(signInPath);
                 aiChess.stopAiGame();
                 chat.createInvite(mode, tc ?? chat.timeControl);
               }}
@@ -363,22 +385,19 @@ export function ChatRoom({
                 </li>
               </ul>
             </div>
-            <AdSlot
-              slot={AD_SLOTS.sidebar}
-              format="vertical"
-              className="min-h-[600px]"
-            />
           </aside>
         )}
       </div>
 
-      <FriendsDrawer
-        open={friendsOpen}
-        onClose={() => setFriendsOpen(false)}
-        profile={profile}
-        onProfileUpdated={setProfile}
-        onChallengeFriend={chat.challengeFriend}
-      />
+      {signedIn && (
+        <FriendsDrawer
+          open={friendsOpen}
+          onClose={() => setFriendsOpen(false)}
+          profile={profile}
+          onProfileUpdated={setProfile}
+          onChallengeFriend={chat.challengeFriend}
+        />
+      )}
     </div>
   );
 }

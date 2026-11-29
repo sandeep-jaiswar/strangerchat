@@ -96,6 +96,14 @@ async function main() {
 
     await publicPage.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded" });
     await publicPage.getByRole("heading", { level: 1 }).waitFor();
+    await publicPage.getByRole("link", { name: "Play chess", exact: true }).click();
+    await publicPage.getByRole("button", { name: "Play the computer" }).click();
+    await publicPage.getByText("Unrated Bot Practice").waitFor();
+    await publicPage.getByRole("button", { name: "Back to Lobby" }).click();
+    await publicPage.getByRole("button", { name: "Play online" }).click();
+    await publicPage.getByRole("button", { name: "Continue with Google" }).waitFor();
+    assert.equal(new URL(publicPage.url()).searchParams.get("callbackUrl"), "/play?time=rapid_10_0");
+
     const inviteGate = await publicPage.request.get(`${BASE_URL}/play?invite=abcdefgh`, { maxRedirects: 0 });
     assert.equal(inviteGate.status(), 307);
     assert.equal(inviteGate.headers().location, "/login?callbackUrl=%2Fplay%3Finvite%3Dabcdefgh");
@@ -108,7 +116,7 @@ async function main() {
     await clickMove(publicPage, "a1", "a8");
     await publicPage.getByText("Solved! (Ra8#)").waitFor({ timeout: 5000 });
 
-    for (const path of ["/play-chess-with-strangers", "/make-friends-online", "/ads.txt", "/indexnow.txt", "/sitemap.xml"]) {
+    for (const path of ["/play", "/leaderboard", "/ads.txt", "/indexnow.txt", "/sitemap.xml"]) {
       const res = await publicPage.request.get(`${BASE_URL}${path}`, { timeout: 60000 });
       assert.equal(res.status(), 200, `${path} must return 200`);
     }

@@ -42,11 +42,7 @@ export interface ChessView extends ChessGame {
 }
 
 export type FriendHandshakeStatus =
-  | "none"
-  | "pending_me"
-  | "pending_them"
-  | "accepted"
-  | "unavailable";
+  "none" | "pending_me" | "pending_them" | "accepted" | "unavailable";
 
 export interface PuzzleDuelView {
   id: string;
@@ -351,7 +347,7 @@ function reducer(state: State, action: Action): State {
               : "";
           const baseMsg =
             event.mode === "chess"
-              ? `You're now playing${tcLabel} chess with a random stranger. Say hi!`
+              ? `Your${tcLabel} chess match is ready. Say hi!`
               : "You're now chatting with a random stranger. Say hi!";
           const tagMsg =
             shared.length > 0
@@ -531,12 +527,15 @@ function reducer(state: State, action: Action): State {
             },
             messages: appendMessage(
               state.messages,
-              systemItem("Puzzle Duel started! Solve 3 tactics faster than Stranger."),
+              systemItem(
+                "Puzzle Duel started! Solve 3 tactics faster than Stranger.",
+              ),
             ),
           };
         }
         case "puzzle_duel_state":
-          if (!state.puzzleDuel || state.puzzleDuel.id !== event.id) return state;
+          if (!state.puzzleDuel || state.puzzleDuel.id !== event.id)
+            return state;
           return {
             ...state,
             puzzleDuel: {
@@ -546,7 +545,8 @@ function reducer(state: State, action: Action): State {
             },
           };
         case "puzzle_duel_over": {
-          if (!state.puzzleDuel || state.puzzleDuel.id !== event.id) return state;
+          if (!state.puzzleDuel || state.puzzleDuel.id !== event.id)
+            return state;
           const summary =
             event.winner === "me"
               ? `Puzzle Duel complete — You won (${event.me.solved} vs ${event.them.solved})!`
@@ -640,14 +640,22 @@ function socketUrl(sid: string) {
   return url;
 }
 
-export function useStrangerchat(initialInviteCode?: string | null) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+export function useStrangerchat(
+  initialInviteCode?: string | null,
+  enabled = true,
+  initialTimeControl = DEFAULT_TIME_CONTROL,
+) {
+  const [state, dispatch] = useReducer(reducer, {
+    ...initialState,
+    timeControl: initialTimeControl,
+  });
   const socketRef = useRef<WebSocket | null>(null);
   const phaseRef = useRef(state.phase);
   const modeRef = useRef(state.mode);
   const timeControlRef = useRef(state.timeControl);
   const tagsRef = useRef(state.tags);
   const gameRef = useRef(state.game);
+  const queueStartedAtRef = useRef<number | null>(null);
   const pendingInviteRef = useRef<string | null>(initialInviteCode ?? null);
   useEffect(() => {
     phaseRef.current = state.phase;
@@ -669,6 +677,7 @@ export function useStrangerchat(initialInviteCode?: string | null) {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     let disposed = false;
     let attempt = 0;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -727,8 +736,12 @@ export function useStrangerchat(initialInviteCode?: string | null) {
           toast.info(msg);
         } else if (event.type === "matched") {
           dispatch({ type: "clearChallenge" });
+          const queueStartedAt = queueStartedAtRef.current;
+          queueStartedAtRef.current = null;
           captureEvent("match_connected", {
             mode: event.mode,
+            queue_wait_ms:
+              queueStartedAt === null ? null : Date.now() - queueStartedAt,
             time_control: event.timeControl ?? null,
             shared_tags_count: event.sharedTags?.length ?? 0,
           });
@@ -784,7 +797,9 @@ export function useStrangerchat(initialInviteCode?: string | null) {
         if (socketRef.current !== socket) return;
         socketRef.current = null;
         if (event.code === CloseCode.Unauthorized) {
-          const target = encodeURIComponent(location.pathname + location.search);
+          const target = encodeURIComponent(
+            location.pathname + location.search,
+          );
           window.location.href = `/login?callbackUrl=${target}`;
           return;
         }
@@ -815,7 +830,7 @@ export function useStrangerchat(initialInviteCode?: string | null) {
       socketRef.current = null;
       socket?.close();
     };
-  }, []);
+  }, [enabled]);
 
   const stopTyping = useCallback(() => {
     clearTimeout(typingIdleTimer.current);
@@ -876,6 +891,7 @@ export function useStrangerchat(initialInviteCode?: string | null) {
         modeRef.current = mode;
         tagsRef.current = tags;
         timeControlRef.current = timeControl;
+        queueStartedAtRef.current = Date.now();
         dispatch({ type: "find", mode, tags, timeControl });
         captureEvent("match_search_started", {
           mode,
@@ -903,7 +919,9 @@ export function useStrangerchat(initialInviteCode?: string | null) {
       timeControl: TimeControlId = timeControlRef.current,
     ) => {
       stopTyping();
-      send({ type: "create_invite", mode, timeControl });
+      if (send({ type: "create_invite", mode, timeControl })) {
+        queueStartedAtRef.current = null;
+      }
     },
     [send, stopTyping],
   );
@@ -1020,7 +1038,10 @@ export function useStrangerchat(initialInviteCode?: string | null) {
 
   const leave = useCallback(() => {
     stopTyping();
-    if (send({ type: "leave" })) dispatch({ type: "left" });
+    if (send({ type: "leave" })) {
+      queueStartedAtRef.current = null;
+      dispatch({ type: "left" });
+    }
   }, [send, stopTyping]);
 
   const challengeFriend = useCallback(

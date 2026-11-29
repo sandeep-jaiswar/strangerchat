@@ -81,14 +81,14 @@ export function HeroWarmupPuzzle() {
           </p>
           {session ? (
             <Button asChild size="sm" className="w-full">
-              <Link href="/chat">
+              <Link href="/play">
                 Match a player now
                 <ArrowRight />
               </Link>
             </Button>
           ) : (
             <SignInButton
-              callbackUrl="/chat"
+              callbackUrl="/play"
               source="hero_puzzle_solved"
               label="Save streak & play live"
               className="h-9 w-full text-xs"

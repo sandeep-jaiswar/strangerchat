@@ -9,8 +9,8 @@ export const dynamic = "force-static";
  */
 const PAGES: { title: string; path: string; note: string }[] = [
   {
-    title: "Play chess with strangers",
-    path: "/play-chess-with-strangers",
+    title: "Play chess",
+    path: "/play",
     note: "Live 1-on-1 chess: Bullet, Blitz and Rapid.",
   },
   {

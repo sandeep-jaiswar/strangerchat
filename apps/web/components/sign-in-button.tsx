@@ -7,7 +7,7 @@ import { Button } from "@funstranger/ui/components/button";
 import { captureEvent } from "@/lib/analytics";
 
 export function SignInButton({
-  callbackUrl = "/chat",
+  callbackUrl = "/play",
   source = "unknown",
   label = "Continue with Google",
   className,

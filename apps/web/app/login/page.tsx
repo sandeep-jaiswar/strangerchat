@@ -27,9 +27,10 @@ const errorMessages: Record<string, string> = {
 function safeCallbackUrl(value: string | string[] | undefined) {
   return typeof value === "string" &&
     value.startsWith("/") &&
-    !value.startsWith("//")
+    !value.startsWith("//") &&
+    !/[\\\s]/.test(value)
     ? value
-    : "/chat";
+    : "/play";
 }
 
 export default async function LoginPage({
@@ -57,7 +58,8 @@ export default async function LoginPage({
             <h1>Welcome</h1>
           </CardTitle>
           <CardDescription>
-            Sign in to start chatting with strangers.
+            Sign in with Google for live games, private challenges, and your
+            friends list.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -69,7 +71,11 @@ export default async function LoginPage({
               {error}
             </p>
           )}
-          <SignInButton callbackUrl={callbackUrl} source="login_page" className="w-full" />
+          <SignInButton
+            callbackUrl={callbackUrl}
+            source="login_page"
+            className="w-full"
+          />
           <p className="text-center text-xs text-muted-foreground">
             Your name and email are never shown to other users. By continuing
             you agree to our{" "}

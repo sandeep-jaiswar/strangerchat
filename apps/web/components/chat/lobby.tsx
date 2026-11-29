@@ -27,9 +27,7 @@ import {
 import { Badge } from "@funstranger/ui/components/badge";
 import { Button } from "@funstranger/ui/components/button";
 import { cn } from "@funstranger/ui/lib/utils";
-import { AdSlot } from "@/components/ads/ad-slot";
 import { PuzzleBoard } from "@/components/chess/puzzle-board";
-import { AD_SLOTS } from "@/lib/ads";
 import { BOT_LEVELS, type BotDifficulty } from "@/lib/stockfish";
 
 const SUGGESTED_TAGS = [
@@ -45,6 +43,7 @@ const TIME_CONTROL_LIST = Object.values(TIME_CONTROLS);
 
 interface LobbyProps {
   chessFirst?: boolean;
+  signedIn: boolean;
   searching: boolean;
   /** What we're searching for (or last searched for). */
   mode: ChatMode;
@@ -65,6 +64,7 @@ interface LobbyProps {
 
 export function Lobby({
   chessFirst = false,
+  signedIn,
   searching,
   mode,
   timeControl,
@@ -190,9 +190,11 @@ export function Lobby({
                 : tags.length > 0
                   ? `Preferring strangers interested in ${tags.map((t) => `#${t}`).join(", ")} — warm up with a puzzle while waiting!`
                   : "Warm up with a chess puzzle while we connect you with someone free."
-              : ready
-                ? `${online.toLocaleString()} ${online === 1 ? "person is" : "people are"} online right now.`
-                : "Connecting to the chat server…"}
+              : !signedIn
+                ? "Sign in with Google to play online or challenge a friend."
+                : ready
+                  ? `${online.toLocaleString()} ${online === 1 ? "person is" : "people are"} online right now.`
+                  : "Connecting to the chat server…"}
         </p>
 
         {inviteCode && (
@@ -300,7 +302,6 @@ export function Lobby({
             >
               Cancel search
             </Button>
-            {!chessFirst && <AdSlot slot={AD_SLOTS.banner} format="auto" />}
           </div>
         )}
 
@@ -484,13 +485,6 @@ export function Lobby({
           </>
         )}
       </div>
-
-      {/* The desktop sidebar carries its own ad; keep mobile idle ads away from the chat itself. */}
-      {!chessFirst && !waiting && (
-        <div className="shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-          <AdSlot slot={AD_SLOTS.banner} format="horizontal" />
-        </div>
-      )}
     </div>
   );
 }
