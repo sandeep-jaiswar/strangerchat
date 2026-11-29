@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChessKnight, Trophy } from "lucide-react";
+import { ArrowRight, ChessKnight } from "lucide-react";
 import { getChessGameById } from "@funstranger/db";
 import { getTimeControl, type TimeControlId } from "@funstranger/protocol";
 import { Button } from "@funstranger/ui/components/button";
@@ -77,12 +77,6 @@ export default async function GameReplayPage({
               <ChessKnight />
               Play Chess
               <ArrowRight />
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/leaderboard">
-              <Trophy />
-              Leaderboard
             </Link>
           </Button>
         </nav>

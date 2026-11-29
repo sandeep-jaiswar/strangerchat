@@ -19,11 +19,6 @@ const PAGES: { title: string; path: string; note: string }[] = [
     note: "Free interactive tactics trainer.",
   },
   {
-    title: "Leaderboard",
-    path: "/leaderboard",
-    note: "Top anonymous chess players and daily puzzle standings.",
-  },
-  {
     title: "Safety tips",
     path: "/safety",
     note: "Safety guidance for games and private messages.",

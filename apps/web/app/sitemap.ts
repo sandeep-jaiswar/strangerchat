@@ -13,7 +13,6 @@ const routes: {
     changeFrequency: "weekly",
   },
   { path: "/puzzles", priority: 0.9, changeFrequency: "weekly" },
-  { path: "/leaderboard", priority: 0.9, changeFrequency: "daily" },
   { path: "/safety", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },

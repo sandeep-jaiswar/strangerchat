@@ -7,7 +7,6 @@ import {
   TIME_CONTROLS,
   type TimeControlId,
 } from "@funstranger/protocol";
-import { cn } from "@funstranger/ui/lib/utils";
 import { ChessPanel } from "@/components/chess/chess-panel";
 import { buildInitialView, useAiChessGame } from "@/hooks/use-ai-chess";
 
@@ -76,9 +75,13 @@ export function HomeChessWorkspace() {
             ))}
           </div>
           <button type="button" className="club-primary" onClick={start}>
-            New game
+            {ai?.game.status === "over"
+              ? "Play again"
+              : ai?.game.moves.length
+                ? "Restart game"
+                : "New game"}
           </button>
-          <Link className="club-secondary" href={`/play?time=${timeControl}`}>
+          <Link className="club-secondary" href={`/play?time=${timeControl}#online-games`}>
             Play online or challenge a friend
           </Link>
         </>
