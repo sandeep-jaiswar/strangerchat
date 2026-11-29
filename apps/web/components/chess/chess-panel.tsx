@@ -41,6 +41,7 @@ interface ChessPanelProps {
   partnerGone: boolean;
   connected: boolean;
   opponentLabel?: string;
+  club?: boolean;
   /** Height of the visible viewport, to fit the board next to the chat. */
   viewportHeight?: number;
   sidePanel: React.ReactNode;
@@ -51,12 +52,23 @@ interface ChessPanelProps {
 }
 
 const PROMOTIONS = ["q", "r", "b", "n"] as const;
+const clubPieces = Object.fromEntries(
+  ["w", "b"].flatMap((color) =>
+    Object.entries({ P: "♟", R: "♜", N: "♞", B: "♝", Q: "♛", K: "♚" }).map(
+      ([piece, glyph]) => [
+        color + piece,
+        () => <span aria-hidden="true" className={cn("club-piece", color === "w" && "club-piece-white")}>{glyph}</span>,
+      ],
+    ),
+  ),
+);
 
 export function ChessPanel({
   game,
   partnerGone,
   connected,
   opponentLabel = "Stranger",
+  club = false,
   viewportHeight,
   sidePanel,
   onMove,
@@ -336,12 +348,12 @@ export function ChessPanel({
 
   return (
     <div
-      className="grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(7rem,1fr)] gap-2 overflow-y-auto p-2 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:grid-rows-1 lg:items-start lg:gap-3 lg:p-3 lg:[--board-offset:14rem] xl:[--board-offset:11rem]"
+      className={club ? "club-workspace" : "grid min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[auto_minmax(7rem,1fr)] gap-2 overflow-y-auto p-2 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:grid-rows-1 lg:items-start lg:gap-3 lg:p-3 lg:[--board-offset:14rem] xl:[--board-offset:11rem]"}
       style={sizing}
     >
       <section
         aria-label="Chess board"
-        className="mx-auto flex w-(--board-sm) max-w-full shrink-0 flex-col gap-1.5 lg:w-(--board-lg)"
+        className={club ? "club-game" : "mx-auto flex w-(--board-sm) max-w-full shrink-0 flex-col gap-1.5 lg:w-(--board-lg)"}
       >
         <PlayerBar
           label={opponentLabel}
@@ -349,7 +361,8 @@ export function ChessPanel({
           ms={timeLeft(opponent)}
           advantage={material[opponent]}
           active={playing && turn === opponent}
-          badge={tcSpec.label}
+          badge={club ? undefined : tcSpec.label}
+          club={club}
           status={
             partnerGone
               ? "Left"
@@ -357,16 +370,17 @@ export function ChessPanel({
                 ? undefined
                 : turn === opponent
                   ? "Thinking…"
-                  : undefined
+                  : club ? "Practice opponent" : undefined
           }
         />
 
-        <div className="relative aspect-square w-full overflow-hidden rounded-lg ring-1 ring-slate-950/10 shadow-sm dark:ring-white/10">
+        <div className={cn("relative aspect-square w-full overflow-hidden", club ? "club-board" : "rounded-lg ring-1 ring-slate-950/10 shadow-sm dark:ring-white/10")}>
           <Chessboard
             options={{
               id: `game-${game.id}`,
               position: displayFen,
               boardOrientation: game.color,
+              pieces: club ? clubPieces : undefined,
               squareStyles,
               darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
               lightSquareStyle: { backgroundColor: "var(--chess-square-light)" },
@@ -440,17 +454,18 @@ export function ChessPanel({
         </div>
 
         <PlayerBar
-          label="You"
+          label={club ? "Guest" : "You"}
           color={game.color}
           ms={timeLeft(game.color)}
           advantage={material[game.color]}
-          active={playing && turn === game.color}
+          active={playing && turn === game.color && (!club || game.clock.running)}
+          club={club}
           status={
             firstMoveLeft !== null && turn === game.color
               ? `First move: ${Math.ceil(firstMoveLeft / 1000)}s`
               : premove
                 ? `Premove: ${premove.from}→${premove.to}`
-                : myTurn
+                : club ? "Playing as White" : myTurn
                   ? "Your move"
                   : undefined
           }
@@ -458,21 +473,24 @@ export function ChessPanel({
       </section>
       <aside
         aria-label="Game details"
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-card lg:h-full"
+        className={club ? "club-panel" : "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-card lg:h-full"}
       >
-        <div className="shrink-0 space-y-2 border-b px-3 py-2">
-          <details className="lg:hidden">
+        {club && sidePanel}
+        <div className={club ? "club-history" : "shrink-0 space-y-2 border-b px-3 py-2"}>
+          {!club && <details className="lg:hidden">
             <summary className="cursor-pointer text-sm font-semibold">
               Moves{" "}
               <span className="text-muted-foreground">{game.moves.length}</span>
             </summary>
             <MoveList moves={game.moves} ply={viewPly} />
-          </details>
-          <div className="hidden lg:block">
+          </details>}
+          <div className={club ? undefined : "hidden lg:block"}>
             <h2 className="mb-2 text-sm font-semibold">Moves</h2>
-            <MoveList moves={game.moves} ply={viewPly} />
+            {club && game.moves.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Your moves will appear here.</p>
+            ) : <MoveList moves={game.moves} ply={viewPly} />}
           </div>
-          <Actions
+          {(!club || game.moves.length > 0) && <Actions
             game={game}
             partnerGone={partnerGone}
             connected={connected}
@@ -480,7 +498,7 @@ export function ChessPanel({
             onToggleMute={() => setMuted((v) => !v)}
             onResign={onResign}
             onOffer={onOffer}
-          />
+          />}
 
           {game.status === "over" && game.moves.length > 0 && (
             <MoveReviewBar
@@ -502,7 +520,7 @@ export function ChessPanel({
             />
           )}
         </div>
-        {sidePanel}
+        {!club && sidePanel}
       </aside>
     </div>
   );
@@ -792,6 +810,7 @@ function PlayerBar({
   active,
   badge,
   status,
+  club,
 }: {
   label: string;
   color: ChessColor;
@@ -800,8 +819,23 @@ function PlayerBar({
   active: boolean;
   badge?: string;
   status?: string;
+  club?: boolean;
 }) {
   const low = ms < 30_000;
+  if (club) {
+    return (
+      <div className="club-player">
+        <span className={cn("club-avatar", color === "black" && "club-opponent")} aria-hidden="true">
+          {color === "black" ? "♞" : "G"}
+        </span>
+        <div>
+          <strong>{label}</strong>
+          <small>{status}</small>
+        </div>
+        <time className={cn(active && "club-clock-active")} aria-label={`${label} clock`}>{formatClock(ms)}</time>
+      </div>
+    );
+  }
   return (
     <div className="flex h-9 items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">

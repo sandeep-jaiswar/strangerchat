@@ -14,12 +14,12 @@ const links = [
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ];
 
-export function ChessNavigation() {
+export function ChessNavigation({ home = false }: { home?: boolean }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Chess"
-      className="grid shrink-0 grid-cols-3 gap-1 border-b bg-card p-1.5 xl:w-52 xl:auto-rows-min xl:grid-cols-1 xl:border-r xl:border-b-0 xl:px-4 xl:py-6"
+      className={home ? "club-nav" : "grid shrink-0 grid-cols-3 gap-1 border-b bg-card p-1.5 xl:w-52 xl:auto-rows-min xl:grid-cols-1 xl:border-r xl:border-b-0 xl:px-4 xl:py-6"}
     >
       {links.map(({ href, label, icon: Icon }) => {
         const active =
@@ -30,7 +30,7 @@ export function ChessNavigation() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 items-center justify-center gap-2.5 rounded-lg px-1 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground xl:justify-start xl:px-3",
+              home ? "club-nav-link" : "flex min-h-11 items-center justify-center gap-2.5 rounded-lg px-1 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground xl:justify-start xl:px-3",
               active && "bg-accent text-accent-foreground",
             )}
           >
@@ -45,6 +45,24 @@ export function ChessNavigation() {
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  if (pathname === "/") {
+    return (
+      <div className="club-shell">
+        <aside className="club-rail">
+          <Link href="/" className="club-brand">
+            <span aria-hidden="true">♞</span>
+            <b>funstranger<span>.</span></b>
+          </Link>
+          <ChessNavigation home />
+          <div className="club-account">
+            <ThemeToggle />
+            <HeaderAuth />
+          </div>
+        </aside>
+        {children}
+      </div>
+    );
+  }
   if (
     pathname === "/play" ||
     pathname === "/chat" ||

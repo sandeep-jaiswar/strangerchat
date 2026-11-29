@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
 /* Funstranger's chess palette. Board colors stay consistent across themes. */
 html {
   --chess-square-light: #e1e5c5;
@@ -41,4 +43,283 @@ html.dark {
   --border: #32362c;
   --input: #48503e;
   --ring: #d1f77d;
+}
+
+.club-shell {
+  display: grid;
+  grid-template-columns: 214px minmax(0, 1fr);
+  min-height: 100dvh;
+  font-family: "DM Sans", var(--font-geist-sans), sans-serif;
+}
+
+.club-rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 32px 18px 20px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+}
+
+.dark .club-rail { background: #191b16; }
+
+.club-brand,
+.club-intro h1,
+.club-panel h2,
+.club-history h2,
+.club-player time {
+  font-family: "Space Grotesk", var(--font-geist-sans), sans-serif;
+}
+
+.club-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 1.33rem;
+  letter-spacing: -0.055em;
+}
+
+.club-brand span { color: var(--primary); }
+.club-brand > span { font-size: 1.75rem; }
+
+.club-nav {
+  display: grid;
+  gap: 7px;
+  margin-top: 52px;
+}
+
+.club-nav-link {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 13px;
+  border-radius: 8px;
+  padding: 9px 13px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.club-nav-link:hover,
+.club-nav-link[aria-current] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.club-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.club-main {
+  width: min(100%, 1150px);
+  margin-inline: auto;
+  padding: 42px clamp(22px, 5vw, 78px) 30px;
+}
+
+.club-intro { margin-bottom: 24px; }
+.club-intro h1 {
+  margin: 12px 0;
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.075em;
+}
+
+.club-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 0.67fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.club-game { min-width: 0; }
+.club-board { border-radius: 6px; }
+.club-board [data-square] { container-type: inline-size; }
+.club-piece {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font: 78cqw/1 "Segoe UI Symbol", "DejaVu Sans", serif;
+  color: #202520;
+  text-shadow: 0 1px 2px #0005;
+}
+
+.club-piece-white {
+  color: #fff9e9;
+  -webkit-text-stroke: 1px #444739;
+}
+
+.club-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.club-avatar,
+.club-panel-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+
+.club-opponent {
+  background: #332e29;
+  color: #edb984;
+  font-size: 1.35rem;
+}
+
+.club-player strong {
+  display: block;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.club-player small, .club-controls small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.club-player small { line-height: 1.2; }
+
+.club-player time {
+  margin-left: auto;
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: var(--secondary);
+  font-size: 1.13rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-player .club-clock-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.club-panel {
+  min-width: 0;
+  margin-top: 54px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 23px;
+  background: var(--card);
+}
+
+.club-panel-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 1.7rem;
+}
+
+.club-panel > h2 {
+  margin-top: 12px;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.055em;
+}
+
+.club-panel-description {
+  margin: 7px 0 19px;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.club-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.club-controls button,
+.club-primary,
+.club-secondary {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.club-controls button {
+  padding: 9px 4px;
+  background: var(--secondary);
+}
+
+.club-controls button[aria-pressed="true"] {
+  border-color: #879f57;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.club-primary,
+.club-secondary {
+  display: block;
+  width: 100%;
+  padding: 11px 6px;
+  font-weight: 700;
+}
+
+.club-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.club-primary:hover { filter: brightness(1.08); }
+.club-secondary { margin-top: 8px; }
+.club-controls button:hover,
+.club-secondary:hover { border-color: var(--primary); }
+
+.club-history {
+  display: grid;
+  gap: 8px;
+  margin-top: 19px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+@media (max-width: 1050px) {
+  .club-shell { grid-template-columns: 165px minmax(0, 1fr); }
+  .club-main { padding-inline: 26px; }
+  .club-workspace { gap: 19px; }
+  .club-panel { padding: 17px; }
+  .club-nav-link { gap: 8px; }
+}
+
+@media (max-width: 770px) {
+  .club-shell { display: block; }
+  .club-rail {
+    position: static;
+    height: auto;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .club-nav { display: flex; gap: 2px; margin-top: 0; }
+  .club-nav-link { min-height: 36px; padding: 6px 8px; font-size: 0.875rem; }
+  .club-nav-link svg { display: none; }
+  .club-account { margin-top: 0; padding-top: 0; border: 0; }
+  .club-main { padding: 23px 16px; }
+  .club-workspace { max-width: 550px; grid-template-columns: minmax(0, 1fr); }
+  .club-panel { margin-top: 0; }
 }
