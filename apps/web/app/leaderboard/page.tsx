@@ -90,12 +90,12 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <main className="w-full flex-1 space-y-4 p-3 md:p-4">
-        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <main className="club-main space-y-6">
+        <section className="club-intro flex flex-wrap items-end justify-between gap-x-5 gap-y-3">
           <div className="space-y-2">
             <Badge variant="secondary">Live Standings · {board.weekKey}</Badge>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Funstranger Leaderboard
+            <h1 className="text-balance">
+              Funstranger Leaderboard<span className="text-primary">.</span>
             </h1>
             <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
               Anonymous handles compete in real-time 1+0, 3+2, 5+0, and 10+0

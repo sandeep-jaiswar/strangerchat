@@ -46,12 +46,12 @@ export default async function GameReplayPage({
 
   return (
     <div className="flex min-h-full flex-col">
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-12">
-        <header>
+      <main className="club-main space-y-6">
+        <header className="club-intro">
           <p className="text-xs font-medium text-muted-foreground">
             Public Chess Replay
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="text-balance [overflow-wrap:anywhere]">
             {game.whiteHandle} ({game.whiteRating}) vs {game.blackHandle} (
             {game.blackRating})
           </h1>

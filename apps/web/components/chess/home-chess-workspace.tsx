@@ -18,11 +18,16 @@ const featuredTimeControls = [
 ];
 
 export function HomeChessWorkspace() {
-  const [timeControl, setTimeControl] = useState<TimeControlId>(DEFAULT_TIME_CONTROL);
+  const [timeControl, setTimeControl] =
+    useState<TimeControlId>(DEFAULT_TIME_CONTROL);
   const { ai, startAiGame, playAiMove, resignAiGame, offerAi, flagAiGame } =
     useAiChessGame();
   const preview = useMemo(
-    () => buildInitialView("white", timeControl, { id: "club-preview", clockAt: 0 }),
+    () =>
+      buildInitialView("white", timeControl, {
+        id: "club-preview",
+        clockAt: 0,
+      }),
     [timeControl],
   );
   const start = () => startAiGame("club", timeControl, "white");
@@ -31,7 +36,7 @@ export function HomeChessWorkspace() {
     <ChessPanel
       key={ai?.game.id ?? preview.id}
       game={ai?.game ?? preview}
-      club
+      home
       connected
       partnerGone={false}
       opponentLabel="Computer"
@@ -44,10 +49,18 @@ export function HomeChessWorkspace() {
       onFlag={flagAiGame}
       sidePanel={
         <>
-          <div className="club-panel-icon" aria-hidden="true">♞</div>
+          <div className="club-panel-icon" aria-hidden="true">
+            ♞
+          </div>
           <h2>Play chess</h2>
-          <p className="club-panel-description">Pick a time control and make your first move.</p>
-          <div className="club-controls" role="group" aria-label="Time controls for the next game">
+          <p className="club-panel-description">
+            Pick a time control and make your first move.
+          </p>
+          <div
+            className="club-controls"
+            role="group"
+            aria-label="Time controls for the next game"
+          >
             {featuredTimeControls.map(({ id, label, category }) => (
               <button
                 key={id}
@@ -55,12 +68,16 @@ export function HomeChessWorkspace() {
                 aria-pressed={timeControl === id}
                 onClick={() => setTimeControl(id)}
               >
-                <b>{id === "blitz_3_2" ? label : label.split("+")[0] + " min"}</b>
+                <b>
+                  {id === "blitz_3_2" ? label : label.split("+")[0] + " min"}
+                </b>
                 <small>{category}</small>
               </button>
             ))}
           </div>
-          <button type="button" className="club-primary" onClick={start}>New game</button>
+          <button type="button" className="club-primary" onClick={start}>
+            New game
+          </button>
           <Link className="club-secondary" href={`/play?time=${timeControl}`}>
             Play online or challenge a friend
           </Link>

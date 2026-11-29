@@ -67,9 +67,10 @@ export function GameReplay({
 
   const snapshots = useMemo(() => {
     const c = new Chess();
-    const list: { fen: string; lastMove: { from: string; to: string } | null }[] = [
-      { fen: c.fen(), lastMove: null },
-    ];
+    const list: {
+      fen: string;
+      lastMove: { from: string; to: string } | null;
+    }[] = [{ fen: c.fen(), lastMove: null }];
     for (const san of moves) {
       try {
         const m = c.move(san);
@@ -81,7 +82,8 @@ export function GameReplay({
     return list;
   }, [moves]);
 
-  const current = snapshots[Math.min(ply, snapshots.length - 1)] ?? snapshots[0]!;
+  const current =
+    snapshots[Math.min(ply, snapshots.length - 1)] ?? snapshots[0]!;
   const lastMove = current.lastMove;
 
   const squareStyles: Record<string, CSSProperties> = {};
@@ -143,7 +145,7 @@ export function GameReplay({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,30rem)_1fr]">
+    <div className="club-workspace">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
           <div className="flex min-w-0 items-center gap-2">
@@ -163,7 +165,9 @@ export function GameReplay({
               boardOrientation: orientation,
               squareStyles,
               darkSquareStyle: { backgroundColor: "var(--chess-square-dark)" },
-              lightSquareStyle: { backgroundColor: "var(--chess-square-light)" },
+              lightSquareStyle: {
+                backgroundColor: "var(--chess-square-light)",
+              },
               allowDragging: false,
             }}
           />
@@ -171,7 +175,9 @@ export function GameReplay({
 
         <div className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-semibold">{bottomPlayer.handle}</span>
+            <span className="truncate font-semibold">
+              {bottomPlayer.handle}
+            </span>
             <RankBadge rating={bottomPlayer.rating} className="text-[10px]" />
           </div>
           <Badge variant="outline" className="text-[10px]">
@@ -233,7 +239,11 @@ export function GameReplay({
               <ArrowLeftRight className="size-3.5" />
               Flip
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => void copyShareUrl()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void copyShareUrl()}
+            >
               {copied ? (
                 <Check className="size-3.5" />
               ) : (
@@ -316,7 +326,8 @@ export function GameReplay({
                     onClick={() => setPly(whitePly)}
                     className={cn(
                       "rounded px-2 py-1 text-left font-mono transition-colors hover:bg-accent",
-                      ply === whitePly && "bg-primary/15 font-semibold text-primary",
+                      ply === whitePly &&
+                        "bg-primary/15 font-semibold text-primary",
                     )}
                   >
                     {pair.white}

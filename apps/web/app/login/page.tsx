@@ -7,9 +7,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@funstranger/ui/components/card";
-import { Logo } from "@/components/logo";
 import { SignInButton } from "@/components/sign-in-button";
 import { authOptions } from "@/lib/auth";
 
@@ -50,13 +48,14 @@ export default async function LoginPage({
       : null;
 
   return (
-    <main className="flex min-h-full flex-col items-center justify-center gap-8 px-4 py-10">
-      <Logo />
+    <main className="club-main">
+      <header className="club-intro">
+        <h1>
+          Welcome<span className="text-primary">.</span>
+        </h1>
+      </header>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">
-            <h1>Welcome</h1>
-          </CardTitle>
           <CardDescription>
             Sign in with Google for live games, private challenges, and your
             friends list.

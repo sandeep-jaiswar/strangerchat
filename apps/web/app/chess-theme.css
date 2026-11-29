@@ -211,6 +211,11 @@ html.dark {
   color: var(--primary-foreground);
 }
 
+.club-player .club-clock-low {
+  background: var(--destructive);
+  color: white;
+}
+
 .club-panel {
   min-width: 0;
   margin-top: 54px;
@@ -292,6 +297,15 @@ html.dark {
   margin-top: 19px;
   border-top: 1px solid var(--border);
   padding-top: 12px;
+}
+
+.club-game-panel {
+  padding: 12px;
+}
+
+.club-player > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 1050px) {
