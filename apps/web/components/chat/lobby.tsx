@@ -94,7 +94,7 @@ export function Lobby({
         )}
 
         {waiting && (
-          <div className="relative mb-4 flex size-16 items-center justify-center">
+          <div className="relative mb-4 hidden size-16 items-center justify-center sm:flex">
             <span className="absolute inset-0 animate-ping rounded-full bg-primary/15" />
             <span className="relative flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/25">
               {inviteCode ? (
@@ -167,6 +167,14 @@ export function Lobby({
 
         {searching && (
           <div className="mt-5 w-full max-w-sm space-y-4">
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={onCancel}
+            >
+              Cancel search
+            </Button>
             <div className="rounded-xl border bg-card/80 p-3.5 text-left shadow-xs">
               <PuzzleBoard
                 compact
@@ -224,15 +232,6 @@ export function Lobby({
                 </div>
               </div>
             )}
-
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full"
-              onClick={onCancel}
-            >
-              Cancel search
-            </Button>
           </div>
         )}
 
@@ -263,6 +262,11 @@ export function Lobby({
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground">
+                Minutes per player + seconds added per move
+              </p>
+            </div>
+            <div className="space-y-2">
               <Button
                 size="lg"
                 className="w-full"
@@ -272,27 +276,37 @@ export function Lobby({
                 <ChessKnight />
                 Play online
               </Button>
+              <p className="text-xs text-muted-foreground">
+                Find a live opponent.
+              </p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-2">
               <Button
                 variant="outline"
+                className="w-full"
                 disabled={!ready}
                 onClick={onCreateInvite}
               >
                 <Link2 />
                 Challenge a friend
               </Button>
+              <p className="text-xs text-muted-foreground">
+                Share a private game link.
+              </p>
+            </div>
+            <div className="space-y-2">
               <Button
                 variant="outline"
+                className="w-full"
                 onClick={() => onStartAi("club", timeControl)}
               >
                 <Bot />
                 Play the computer
               </Button>
+              <p className="text-xs text-muted-foreground">
+                Unrated practice. No sign-in needed.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Computer games are unrated.
-            </p>
           </div>
         )}
       </div>

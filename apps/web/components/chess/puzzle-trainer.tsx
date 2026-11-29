@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, CheckCircle2, Flame, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck2,
+  CheckCircle2,
+  Flame,
+  Trophy,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   CHESS_PUZZLES,
@@ -113,34 +119,6 @@ export function PuzzleTrainer() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge variant="secondary" className="gap-1.5">
-            <Flame className="size-3.5 text-amber-500" />
-            Daily Streak: {stats.dailyStreak}d
-            {stats.bestStreak > 0 ? ` (Best ${stats.bestStreak}d)` : ""}
-          </Badge>
-          <Badge variant="outline" className="gap-1.5">
-            <Trophy className="size-3.5 text-primary" />
-            Puzzle Elo {stats.puzzleRating}
-          </Badge>
-          {stats.dailySolvedToday && (
-            <Badge variant="outline" className="gap-1 border-success/40 text-success">
-              <CalendarCheck2 className="size-3.5" />
-              Today&apos;s Daily Complete
-            </Badge>
-          )}
-        </div>
-        {authenticated === false && (
-          <Link
-            href="/login?callbackUrl=/puzzles"
-            className="text-xs font-medium text-primary underline underline-offset-2"
-          >
-            Sign in to save your streak &amp; Puzzle Elo
-          </Link>
-        )}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <PuzzleBoard
           puzzle={puzzle}
@@ -159,20 +137,49 @@ export function PuzzleTrainer() {
         />
 
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge variant="secondary" className="gap-1.5">
+                <Flame className="size-3.5 text-amber-500" />
+                Daily Streak: {stats.dailyStreak}d
+                {stats.bestStreak > 0 ? ` (Best ${stats.bestStreak}d)` : ""}
+              </Badge>
+              <Badge variant="outline" className="gap-1.5">
+                <Trophy className="size-3.5 text-primary" />
+                Puzzle Elo {stats.puzzleRating}
+              </Badge>
+              {stats.dailySolvedToday && (
+                <Badge
+                  variant="outline"
+                  className="gap-1 border-success/40 text-success"
+                >
+                  <CalendarCheck2 className="size-3.5" />
+                  Today&apos;s Daily Complete
+                </Badge>
+              )}
+            </div>
+            {authenticated === false && (
+              <Link
+                href="/login?callbackUrl=/puzzles"
+                className="text-xs font-medium text-primary underline underline-offset-2"
+              >
+                Sign in to save your streak &amp; Puzzle Elo
+              </Link>
+            )}
+          </div>
+
           <div className="rounded-xl border bg-card p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold">{puzzle.title}</h2>
-                {isDaily && (
-                  <Badge className="text-[10px]">Daily</Badge>
-                )}
+                {isDaily && <Badge className="text-[10px]">Daily</Badge>}
               </div>
               <Badge variant="secondary">
                 {puzzle.theme} · ~{puzzle.rating}
               </Badge>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Drag a piece on the board to find the winning move. Solved{" "}
+              Tap or drag a piece to find the winning move. Solved{" "}
               {solvedIds.length} of {CHESS_PUZZLES.length} puzzles today.
             </p>
           </div>

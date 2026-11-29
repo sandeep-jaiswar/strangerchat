@@ -53,7 +53,7 @@ export function GameReplay({
   timeControl,
   moves,
 }: GameReplayProps) {
-  const [ply, setPly] = useState(moves.length);
+  const [ply, setPly] = useState(0);
   const [orientation, setOrientation] = useState<ChessColor>("white");
   const [copied, setCopied] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
