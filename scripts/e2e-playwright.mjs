@@ -48,12 +48,12 @@ async function cleanupTestData() {
   await redis.quit();
 }
 
-async function createAuthedContext(browser, user) {
+async function createAuthedContext(browser, user, viewport = { width: 1280, height: 860 }) {
   const token = await encode({
     token: { sub: user.sub, name: user.name, email: user.email },
     secret: NEXTAUTH_SECRET,
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  const context = await browser.newContext({ viewport });
   context.setDefaultTimeout(60000);
   context.setDefaultNavigationTimeout(60000);
   const url = new URL(BASE_URL);
@@ -115,7 +115,7 @@ async function main() {
 
     console.log("2. Opening 2 authenticated Playwright browser instances (Alice & Bob)...");
     const ctxA = await createAuthedContext(browserA, ALICE);
-    const ctxB = await createAuthedContext(browserB, BOB);
+    const ctxB = await createAuthedContext(browserB, BOB, { width: 390, height: 844 });
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
     pageA.on("pageerror", (err) => {
@@ -130,53 +130,38 @@ async function main() {
     });
 
     await Promise.all([
-      pageA.goto(`${BASE_URL}/chat`, { waitUntil: "domcontentloaded" }),
-      pageB.goto(`${BASE_URL}/chat`, { waitUntil: "domcontentloaded" }),
+      pageA.goto(`${BASE_URL}/play`, { waitUntil: "domcontentloaded" }),
+      pageB.goto(`${BASE_URL}/play`, { waitUntil: "domcontentloaded" }),
     ]);
 
-    await Promise.all([
-      pageA.getByRole("button", { name: "Start chatting" }).waitFor({ state: "visible", timeout: 15000 }),
-      pageB.getByRole("button", { name: "Start chatting" }).waitFor({ state: "visible", timeout: 15000 }),
-    ]);
-    await Promise.all([
-      pageA.waitForFunction(
-        () => {
-          const btn = [...document.querySelectorAll("button")].find((el) =>
-            el.textContent?.includes("Start chatting"),
-          );
-          return Boolean(btn && !btn.disabled);
-        },
-        null,
-        { timeout: 15000 },
-      ),
-      pageB.waitForFunction(
-        () => {
-          const btn = [...document.querySelectorAll("button")].find((el) =>
-            el.textContent?.includes("Start chatting"),
-          );
-          return Boolean(btn && !btn.disabled);
-        },
-        null,
-        { timeout: 15000 },
-      ),
-    ]);
+    for (const page of [pageA, pageB]) {
+      await page.getByRole("heading", { name: "Play chess" }).waitFor();
+      await page.getByRole("button", { name: "Challenge a friend" }).waitFor();
+      await page.getByRole("button", { name: "Play the computer" }).waitFor();
+      assert.equal(await page.getByRole("group", { name: "Time control" })
+        .getByRole("button", { pressed: true }).count(), 1);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        "The lobby must fit its viewport");
+    }
 
-    await Promise.all([
-      pageA.getByText("1200").first().waitFor({ timeout: 10000 }),
-      pageB.getByText("1200").first().waitFor({ timeout: 10000 }),
-    ]);
+    console.log("3. Checking cancellation and Stockfish fallback before matching...");
+    await pageA.getByRole("button", { name: "Play online" }).click();
+    await pageA.getByRole("button", { name: "Cancel search" }).click();
+    await pageA.getByRole("heading", { name: "Play chess" }).waitFor();
+    await pageA.getByRole("button", { name: "Play online" }).click();
+    const fallback = pageA.getByText("Quiet queue? Play Stockfish Bot now (Unrated)").locator("..").locator("..");
+    await fallback.getByRole("button").first().click();
+    await pageA.getByText("Unrated Bot Practice").waitFor();
+    await clickMove(pageA, "e2", "e4");
+    await pageA.getByText("Your move", { exact: true }).waitFor();
+    await pageA.getByRole("button", { name: "Back to Lobby" }).click();
 
-    console.log("3. Matching by #chess interest tag, testing live typing & moderation...");
-    await pageA.getByRole("button", { name: "#chess" }).click();
-    await pageB.getByRole("button", { name: "#chess" }).click();
-
-    await pageA.getByRole("button", { name: "Start chatting" }).click();
-    await pageB.getByRole("button", { name: "Start chatting" }).click();
-
-    await Promise.all([
-      pageA.getByText("Shared interests: #chess.").waitFor({ timeout: 15000 }),
-      pageB.getByText("Shared interests: #chess.").waitFor({ timeout: 15000 }),
-    ]);
+    await Promise.all([pageA, pageB].map((page) =>
+      page.getByRole("button", { name: "Play online" }).click(),
+    ));
+    await Promise.all([pageA, pageB].map((page) =>
+      page.getByRole("region", { name: "Chess board" }).waitFor(),
+    ));
 
     const inputA = pageA.getByRole("textbox", { name: "Message" });
     await inputA.fill("hi from alice");
@@ -191,16 +176,7 @@ async function main() {
     const bodyTextA = await pageA.locator("ol").textContent();
     assert.ok(!bodyTextA?.includes("fuck"), "Profanity must be censored by obscenity");
 
-    console.log("4. Inviting to play chess mid-chat and playing Fool's Mate to checkmate...");
-    await pageA.getByRole("button", { name: /Play chess/i }).click();
-    await pageB.getByText("Stranger wants to play a 10+0 chess game!").waitFor({ timeout: 5000 });
-    await pageB.getByRole("button", { name: "Play", exact: true }).click();
-
-    await Promise.all([
-      pageA.locator('[data-square="f2"]').waitFor({ timeout: 10000 }),
-      pageB.locator('[data-square="f2"]').waitFor({ timeout: 10000 }),
-    ]);
-
+    console.log("4. Playing Fool's Mate to checkmate...");
     const aliceIsWhite = await pageA
       .getByText("Chess game started — you're playing white.")
       .isVisible()
@@ -261,8 +237,8 @@ async function main() {
       pageB.getByText("Stranger has left the chat.").waitFor({ timeout: 5000 }),
     ]);
 
-    await pageA.getByRole("button", { name: "Find a new stranger" }).click();
-    await pageB.getByRole("button", { name: "Find a new stranger" }).click();
+    await pageA.getByRole("button", { name: "Find a new opponent" }).click();
+    await pageB.getByRole("button", { name: "Find a new opponent" }).click();
     await Promise.all([
       pageA.getByText("Looking for a stranger…").waitFor({ timeout: 5000 }),
       pageB.getByText("Looking for a stranger…").waitFor({ timeout: 5000 }),
