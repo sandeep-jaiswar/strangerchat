@@ -26,7 +26,7 @@
     "react-chessboard": "^5.12.1",
     "react-dom": "19.2.8",
     "sonner": "^2.0.8",
-    "ws": "^8.21.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@funstranger/eslint-config": "workspace:*",
