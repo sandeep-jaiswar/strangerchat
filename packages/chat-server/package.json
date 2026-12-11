@@ -20,7 +20,7 @@
     "next-auth": "^4.24.15",
     "obscenity": "^0.4.6",
     "posthog-node": "^5.68.2",
-    "ws": "^8.21.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@funstranger/typescript-config": "workspace:*",
