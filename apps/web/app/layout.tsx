@@ -12,6 +12,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/site";
+import { ADSENSE_CLIENT } from "@/lib/ads";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -54,6 +55,10 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Lets AdSense confirm site ownership without loading any ad code.
+  other: ADSENSE_CLIENT
+    ? { "google-adsense-account": ADSENSE_CLIENT }
+    : undefined,
   // Paste the Search Console / Bing Webmaster tokens into these env vars to verify ownership.
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,

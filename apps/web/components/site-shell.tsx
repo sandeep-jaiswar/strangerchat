@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChessKnight, Puzzle } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeaderAuth } from "@/components/auth-cta";
+import { SiteFooter } from "@/components/site-footer";
 
 const links = [
   { href: "/play", label: "Play", icon: ChessKnight },
@@ -45,7 +46,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <HeaderAuth />
         </div>
       </aside>
-      <div className="min-w-0">{children}</div>
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </div>
     </div>
   );
 }
