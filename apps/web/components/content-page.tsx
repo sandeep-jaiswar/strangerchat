@@ -9,26 +9,31 @@ export function ContentPage({
   title,
   lead,
   path,
+  parent,
   children,
 }: {
   title: string;
   lead: string;
   /** Route path, e.g. "/safety", used for the breadcrumb trail. */
   path: string;
+  /** Optional middle breadcrumb, e.g. the guides hub for a single guide. */
+  parent?: { title: string; path: string };
   children: React.ReactNode;
 }) {
+  const trail = [
+    { name: SITE_NAME, path: "" },
+    ...(parent ? [{ name: parent.title, path: parent.path }] : []),
+    { name: title, path },
+  ];
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: title,
-        item: `${SITE_URL}${path}`,
-      },
-    ],
+    itemListElement: trail.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: `${SITE_URL}${crumb.path}`,
+    })),
   };
 
   return (
@@ -42,6 +47,14 @@ export function ContentPage({
             {SITE_NAME}
           </Link>
           <ChevronRight className="size-3.5" aria-hidden />
+          {parent && (
+            <>
+              <Link href={parent.path} className="hover:text-foreground">
+                {parent.title}
+              </Link>
+              <ChevronRight className="size-3.5" aria-hidden />
+            </>
+          )}
           <span className="truncate text-foreground">{title}</span>
         </nav>
 

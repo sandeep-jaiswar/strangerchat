@@ -1,3 +1,4 @@
+import { GUIDES, guidePath } from "@/lib/guides";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -18,6 +19,16 @@ const PAGES: { title: string; path: string; note: string }[] = [
     path: "/puzzles",
     note: "Free interactive tactics trainer.",
   },
+  {
+    title: "Chess guides",
+    path: "/learn",
+    note: "Free guides: rules, notation, openings, tactics, checkmates, endgames, time controls.",
+  },
+  ...GUIDES.map((g) => ({
+    title: g.title,
+    path: guidePath(g.slug),
+    note: g.description,
+  })),
   {
     title: "Safety tips",
     path: "/safety",

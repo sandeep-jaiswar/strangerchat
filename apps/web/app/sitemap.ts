@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDES, guidePath } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 
 const routes: {
@@ -13,6 +14,12 @@ const routes: {
     changeFrequency: "weekly",
   },
   { path: "/puzzles", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/learn", priority: 0.8, changeFrequency: "monthly" },
+  ...GUIDES.map((g) => ({
+    path: guidePath(g.slug),
+    priority: 0.7,
+    changeFrequency: "monthly" as const,
+  })),
   { path: "/safety", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
